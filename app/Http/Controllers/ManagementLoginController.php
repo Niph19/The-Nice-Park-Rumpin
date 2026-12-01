@@ -24,7 +24,7 @@ class ManagementLoginController extends Controller
 
         if (! Auth::attempt([
             ...$credentials,
-            static fn (Builder $query) => $query->whereIn('role', ['petugas', 'admin']),
+            static fn (Builder $query) => $query->whereIn('role', ['petugas', 'admin'])->where('is_active', true),
         ])) {
             return back()->withErrors(['email' => 'Email atau password tidak cocok.'])->onlyInput('email');
         }
