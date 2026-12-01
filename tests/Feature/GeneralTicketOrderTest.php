@@ -195,7 +195,9 @@ test('the visitor cannot exceed ten active general tickets for the same date', f
         'product_id' => $productId,
         'visit_date' => '2027-01-02',
         'quantity' => 1,
-    ])->assertSessionHasErrors('quantity');
+    ])->assertSessionHasErrors([
+        'quantity' => 'Batas tiket per akun adalah 10 tiket per hari.',
+    ]);
 
     $this->get(route('orders.create', ['product_id' => $productId, 'visit_date' => '2027-01-02']))
         ->assertSuccessful()
