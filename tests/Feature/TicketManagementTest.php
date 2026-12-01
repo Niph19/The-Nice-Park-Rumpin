@@ -22,11 +22,6 @@ function createTicketManagementTestProduct(array $overrides = []): int
 
 function createTicketManagementReferenceTables(): void
 {
-    Schema::create('orders', function (Blueprint $table): void {
-        $table->id();
-        $table->unsignedBigInteger('product_id');
-    });
-
     Schema::create('school_requests', function (Blueprint $table): void {
         $table->id();
         $table->unsignedBigInteger('product_id');
@@ -220,7 +215,21 @@ test('only admins can manage packages and general ticket prices remain unchanged
 test('an admin deactivates a ticket referenced by an order or school request instead of deleting it', function (string $table) {
     createTicketManagementReferenceTables();
     $ticketId = createTicketManagementTestProduct();
-    DB::table($table)->insert(['product_id' => $ticketId]);
+
+    if ($table === 'orders') {
+        $user = User::factory()->create();
+        $quotaId = DB::table('daily_quotas')->insertGetId([
+            'visit_date' => now()->toDateString(), 'quota' => 10, 'booked' => 1, 'is_closed' => false,
+        ]);
+        DB::table('orders')->insert([
+            'booking_code' => 'TNP-REFERENCE', 'user_id' => $user->id, 'product_id' => $ticketId,
+            'daily_quota_id' => $quotaId, 'quantity' => 1, 'unit_price' => 30000,
+            'total_amount' => 30000, 'status' => 'menunggu_pembayaran',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+    } else {
+        DB::table($table)->insert(['product_id' => $ticketId]);
+    }
 
     $this->actingAs(User::factory()->create(['role' => 'admin']))
         ->delete('/management/tickets/'.$ticketId)

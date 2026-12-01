@@ -27,22 +27,22 @@
 
             <section aria-labelledby="calendar-month" class="mt-8">
                 <div class="flex flex-wrap items-center justify-between gap-4">
-                    <a href="{{ route('calendar.index', ['month' => $previousMonth]) }}" class="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-600" data-id="← Bulan sebelumnya" data-en="← Previous month">← Bulan sebelumnya</a>
+                    <a href="{{ route('calendar.index', ['month' => $previousMonth, 'product_id' => $product?->id]) }}" class="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-600" data-id="← Bulan sebelumnya" data-en="← Previous month">← Bulan sebelumnya</a>
                     <h2 id="calendar-month" class="text-xl font-semibold" data-id="{{ $month->locale('id')->translatedFormat('F Y') }}" data-en="{{ $month->locale('en')->translatedFormat('F Y') }}">{{ $month->locale('id')->translatedFormat('F Y') }}</h2>
-                    <a href="{{ route('calendar.index', ['month' => $nextMonth]) }}" class="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-600" data-id="Bulan berikutnya →" data-en="Next month →">Bulan berikutnya →</a>
+                    <a href="{{ route('calendar.index', ['month' => $nextMonth, 'product_id' => $product?->id]) }}" class="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-600" data-id="Bulan berikutnya →" data-en="Next month →">Bulan berikutnya →</a>
                 </div>
 
-                <div class="mt-5 overflow-x-auto">
-                    <table class="w-full min-w-[700px] table-fixed border-collapse text-center text-sm" aria-labelledby="calendar-month">
+                <div class="mt-5">
+                    <table class="w-full table-fixed border-collapse text-center text-sm" aria-labelledby="calendar-month">
                         <thead>
                             <tr class="text-slate-600">
-                                <th scope="col" class="px-2 py-3 font-medium" data-id="Sen" data-en="Mon">Sen</th>
-                                <th scope="col" class="px-2 py-3 font-medium" data-id="Sel" data-en="Tue">Sel</th>
-                                <th scope="col" class="px-2 py-3 font-medium" data-id="Rab" data-en="Wed">Rab</th>
-                                <th scope="col" class="px-2 py-3 font-medium" data-id="Kam" data-en="Thu">Kam</th>
-                                <th scope="col" class="px-2 py-3 font-medium" data-id="Jum" data-en="Fri">Jum</th>
-                                <th scope="col" class="px-2 py-3 font-medium" data-id="Sab" data-en="Sat">Sab</th>
-                                <th scope="col" class="px-2 py-3 font-medium" data-id="Min" data-en="Sun">Min</th>
+                                <th scope="col" class="px-1 py-2 text-xs font-medium sm:px-2 sm:py-3 sm:text-sm" data-id="Sen" data-en="Mon">Sen</th>
+                                <th scope="col" class="px-1 py-2 text-xs font-medium sm:px-2 sm:py-3 sm:text-sm" data-id="Sel" data-en="Tue">Sel</th>
+                                <th scope="col" class="px-1 py-2 text-xs font-medium sm:px-2 sm:py-3 sm:text-sm" data-id="Rab" data-en="Wed">Rab</th>
+                                <th scope="col" class="px-1 py-2 text-xs font-medium sm:px-2 sm:py-3 sm:text-sm" data-id="Kam" data-en="Thu">Kam</th>
+                                <th scope="col" class="px-1 py-2 text-xs font-medium sm:px-2 sm:py-3 sm:text-sm" data-id="Jum" data-en="Fri">Jum</th>
+                                <th scope="col" class="px-1 py-2 text-xs font-medium sm:px-2 sm:py-3 sm:text-sm" data-id="Sab" data-en="Sat">Sab</th>
+                                <th scope="col" class="px-1 py-2 text-xs font-medium sm:px-2 sm:py-3 sm:text-sm" data-id="Min" data-en="Sun">Min</th>
                             </tr>
                         </thead>
                         <tbody class="border-t border-slate-200">
@@ -67,21 +67,21 @@
                                                     'closed' => 'Closed',
                                                     'full' => 'Full',
                                                     'past' => 'Past',
-                                                    default => 'Not configured',
+                                                    default => 'No quota',
                                                 };
                                             @endphp
-                                            <td class="border-b border-slate-100 p-1 align-top">
+                                            <td class="border-b border-slate-100 p-0.5 align-top sm:p-1">
                                                 @if ($day['status'] === 'available')
-                                                    <a href="{{ route('calendar.index', ['month' => $month->format('Y-m'), 'date' => $dateKey]) }}" data-date="{{ $dateKey }}" data-status="available" data-selected="{{ $isSelected ? 'true' : 'false' }}" data-remaining="{{ $day['remaining'] }}" @if ($isSelected) aria-current="date" @endif class="flex min-h-24 flex-col items-center gap-1 rounded-md border p-2 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-600 {{ $isSelected ? 'border-sky-700 bg-sky-50' : 'border-emerald-200 bg-emerald-50' }}">
+                                                    <a href="{{ $product ? route('orders.create', ['product_id' => $product->id, 'visit_date' => $dateKey]) : route('calendar.index', ['month' => $month->format('Y-m'), 'date' => $dateKey]) }}" data-date="{{ $dateKey }}" data-status="available" data-selected="{{ $isSelected ? 'true' : 'false' }}" data-remaining="{{ $day['remaining'] }}" @if ($isSelected) aria-current="date" @endif class="flex min-h-20 flex-col items-center gap-1 rounded-md border p-1 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-600 sm:min-h-24 sm:p-2 {{ $isSelected ? 'border-sky-700 bg-sky-50' : 'border-emerald-200 bg-emerald-50' }}">
                                                         <span class="text-base font-semibold">{{ $day['date']->day }}</span>
-                                                        <span class="text-xs font-medium text-emerald-800" data-id="{{ $statusId }}" data-en="{{ $statusEn }}">{{ $statusId }}</span>
-                                                        <span class="text-xs text-slate-700" data-id="Sisa {{ $day['remaining'] }}" data-en="{{ $day['remaining'] }} remaining">Sisa {{ $day['remaining'] }}</span>
+                                                        <span class="break-words text-[10px] font-medium leading-tight text-emerald-800 sm:text-xs" data-id="{{ $statusId }}" data-en="{{ $statusEn }}">{{ $statusId }}</span>
+                                                        <span class="break-words text-[10px] leading-tight text-slate-700 sm:text-xs" data-id="Sisa {{ $day['remaining'] }}" data-en="{{ $day['remaining'] }} left">Sisa {{ $day['remaining'] }}</span>
                                                         @if ($day['holiday'])<span class="max-w-full break-words text-xs text-slate-600">{{ $day['holiday'] }}</span>@endif
                                                     </a>
                                                 @else
-                                                    <div data-date="{{ $dateKey }}" data-status="{{ $day['status'] }}" data-selected="false" aria-disabled="true" class="flex min-h-24 flex-col items-center gap-1 rounded-md border border-slate-200 bg-slate-100 p-2 text-slate-500">
+                                                    <div data-date="{{ $dateKey }}" data-status="{{ $day['status'] }}" data-selected="false" aria-disabled="true" class="flex min-h-20 flex-col items-center gap-1 rounded-md border border-slate-200 bg-slate-100 p-1 text-slate-500 sm:min-h-24 sm:p-2">
                                                         <span class="text-base font-semibold">{{ $day['date']->day }}</span>
-                                                        <span class="text-xs font-medium" data-id="{{ $statusId }}" data-en="{{ $statusEn }}">{{ $statusId }}</span>
+                                                        <span class="break-words text-[10px] font-medium leading-tight sm:text-xs" data-id="{{ $statusId }}" data-en="{{ $statusEn }}">{{ $statusId }}</span>
                                                         @if ($day['holiday'])<span class="max-w-full break-words text-xs">{{ $day['holiday'] }}</span>@endif
                                                     </div>
                                                 @endif

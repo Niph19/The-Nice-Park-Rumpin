@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\DailyQuota;
 use App\Models\Holiday;
+use App\Models\Product;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -15,7 +16,12 @@ class VisitCalendarController extends Controller
         $validated = $request->validate([
             'month' => ['nullable', 'date_format:Y-m'],
             'date' => ['nullable', 'date_format:Y-m-d'],
+            'product_id' => ['nullable', 'integer', 'exists:products,id'],
         ]);
+
+        $product = isset($validated['product_id'])
+            ? Product::query()->whereKey($validated['product_id'])->where('category', 'tiket_umum')->where('is_active', true)->firstOrFail()
+            : null;
 
         $month = CarbonImmutable::parse(($validated['month'] ?? today()->format('Y-m')).'-01');
         $monthStart = $month->startOfMonth();
@@ -68,6 +74,7 @@ class VisitCalendarController extends Controller
             'selectedRemaining' => $selectedDate['remaining'] ?? null,
             'previousMonth' => $monthStart->subMonth()->format('Y-m'),
             'nextMonth' => $monthStart->addMonth()->format('Y-m'),
+            'product' => $product,
         ]);
     }
 }

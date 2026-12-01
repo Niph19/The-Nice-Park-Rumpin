@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DailyQuotaController;
+use App\Http\Controllers\GeneralTicketOrderController;
 use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ManagementDashboardController;
@@ -54,4 +55,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+});
+
+Route::middleware(['auth', 'role:pengunjung'])->group(function () {
+    Route::get('/orders/create', [GeneralTicketOrderController::class, 'create'])->name('orders.create');
+    Route::post('/orders', [GeneralTicketOrderController::class, 'store'])->name('orders.store');
+    Route::get('/orders/{order}', [GeneralTicketOrderController::class, 'show'])->name('orders.show');
 });

@@ -24,6 +24,9 @@
                 <p class="mt-4 text-sm leading-6 text-slate-600" data-id="Harga mengikuti tanggal kunjungan. Semua kategori mengikuti kebijakan akses fasilitas tiket masuk umum." data-en="Price follows the visit date. All categories follow the general admission facility access policy.">Harga mengikuti tanggal kunjungan. Semua kategori mengikuti kebijakan akses fasilitas tiket masuk umum.</p>
             </section>
             @if ($product->terms_and_conditions)<section class="mt-8 border-t border-slate-100 pt-7"><h2 class="text-xl font-semibold" data-id="Syarat dan ketentuan" data-en="Terms and conditions">Syarat dan ketentuan</h2><p class="mt-3 whitespace-pre-line leading-7 text-slate-700">{{ $product->terms_and_conditions }}</p></section>@endif
+            @if ($product->category === 'tiket_umum')
+                <a href="{{ route('calendar.index', ['product_id' => $product->id]) }}" class="mt-8 inline-flex rounded-lg bg-[var(--park-green)] px-5 py-3 font-semibold text-white hover:bg-[#285539] focus:outline-none focus:ring-2 focus:ring-[var(--park-green)] focus:ring-offset-2" data-id="Pilih tanggal kunjungan" data-en="Choose a visit date">Pilih tanggal kunjungan</a>
+            @endif
         </article>
     </main>
     <script>

@@ -7,6 +7,7 @@ test('visit calendar shows configured availability states and switches language 
     await expect(page.getByRole('heading', { name: 'Kalender ketersediaan kunjungan' })).toBeVisible();
     await expect(page.locator('[data-date="2027-01-01"]')).toHaveAttribute('data-status', 'unconfigured');
     await expect(page.getByText('Pemesanan belum tersedia di halaman ini.')).toBeVisible();
+    await expect.poll(() => page.getByRole('table').evaluate((table) => table.scrollWidth <= table.clientWidth)).toBe(true);
 
     await page.getByRole('button', { name: 'Ganti bahasa ke English' }).click();
 
