@@ -20,6 +20,10 @@ class DatabaseSeeder extends Seeder
         User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
+            'phone' => '081234567890',
+            'password' => 'password',
+            'role' => 'admin',
+            'is_active' => true,
         ]);
     }
 }

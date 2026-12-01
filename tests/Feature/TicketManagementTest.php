@@ -1,0 +1,196 @@
+<?php
+
+use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+uses(RefreshDatabase::class);
+
+function createTicketManagementTestProduct(array $overrides = []): int
+{
+    return DB::table('products')->insertGetId(array_merge([
+        'category' => 'tiket_umum',
+        'name' => 'Tiket Hari Biasa',
+        'description' => 'Tiket masuk taman.',
+        'price_weekday' => 30000,
+        'price_holiday' => 35000,
+        'is_active' => true,
+    ], $overrides));
+}
+
+function createTicketManagementReferenceTables(): void
+{
+    Schema::create('orders', function (Blueprint $table): void {
+        $table->id();
+        $table->unsignedBigInteger('product_id');
+    });
+
+    Schema::create('school_requests', function (Blueprint $table): void {
+        $table->id();
+        $table->unsignedBigInteger('product_id');
+    });
+}
+
+dataset('non-admin ticket roles', ['petugas', 'pengunjung']);
+
+test('only admins can view the ticket list and it excludes non-ticket products', function () {
+    createTicketManagementTestProduct(['name' => 'Tiket untuk Daftar']);
+    createTicketManagementTestProduct([
+        'category' => 'paket_rombongan',
+        'name' => 'Paket yang Tidak Ditampilkan',
+    ]);
+
+    $this->actingAs(User::factory()->create(['role' => 'admin']))
+        ->get('/management/tickets')
+        ->assertSuccessful()
+        ->assertSee('Tiket untuk Daftar')
+        ->assertDontSee('Paket yang Tidak Ditampilkan');
+});
+
+test('a guest is redirected to management login from ticket management', function () {
+    $this->get('/management/tickets')->assertRedirect('/management/login');
+});
+
+test('petugas and visitors cannot list or change tickets', function (string $role) {
+    $ticketId = createTicketManagementTestProduct();
+    $user = User::factory()->create(['role' => $role]);
+
+    $this->actingAs($user)
+        ->get('/management/tickets')
+        ->assertForbidden();
+
+    $this->post('/management/tickets', [
+        'name' => 'Tidak Boleh Dibuat',
+        'description' => 'Tidak boleh tersimpan.',
+        'price_weekday' => 30000,
+        'price_holiday' => 35000,
+    ])->assertForbidden();
+
+    $this->put('/management/tickets/'.$ticketId, [
+        'name' => 'Tidak Boleh Diubah',
+        'description' => 'Tidak boleh berubah.',
+        'price_weekday' => 1,
+        'price_holiday' => 2,
+        'is_active' => false,
+    ])->assertForbidden();
+
+    $this->delete('/management/tickets/'.$ticketId)->assertForbidden();
+
+    expect(DB::table('products')->where('id', $ticketId)->value('name'))->toBe('Tiket Hari Biasa')
+        ->and(DB::table('products')->where('name', 'Tidak Boleh Dibuat')->exists())->toBeFalse();
+})->with('non-admin ticket roles');
+
+test('an admin can create an active general ticket with weekday and holiday prices', function () {
+    $this->actingAs(User::factory()->create(['role' => 'admin']))
+        ->post('/management/tickets', [
+            'name' => 'Tiket Akhir Pekan',
+            'description' => 'Tiket masuk akhir pekan.',
+            'price_weekday' => 30000,
+            'price_holiday' => 40000,
+            'category' => 'paket_rombongan',
+        ])
+        ->assertRedirect('/management/tickets');
+
+    $ticket = DB::table('products')->where('name', 'Tiket Akhir Pekan')->first();
+
+    expect($ticket)->not->toBeNull()
+        ->and($ticket->category)->toBe('tiket_umum')
+        ->and($ticket->description)->toBe('Tiket masuk akhir pekan.')
+        ->and((float) $ticket->price_weekday)->toBe(30000.0)
+        ->and((float) $ticket->price_holiday)->toBe(40000.0)
+        ->and((bool) $ticket->is_active)->toBeTrue();
+});
+
+test('ticket creation requires its name description and prices', function () {
+    $this->actingAs(User::factory()->create(['role' => 'admin']))
+        ->from('/management/tickets/create')
+        ->post('/management/tickets', [])
+        ->assertSessionHasErrors(['name', 'description', 'price_weekday', 'price_holiday']);
+});
+
+test('ticket creation rejects invalid and negative prices', function () {
+    $this->actingAs(User::factory()->create(['role' => 'admin']))
+        ->from('/management/tickets/create')
+        ->post('/management/tickets', [
+            'name' => 'Tiket Tidak Valid',
+            'description' => 'Harga harus valid.',
+            'price_weekday' => 'bukan angka',
+            'price_holiday' => -1,
+        ])
+        ->assertSessionHasErrors(['price_weekday', 'price_holiday']);
+});
+
+test('ticket creation rejects prices with more than two decimal places', function () {
+    $this->actingAs(User::factory()->create(['role' => 'admin']))
+        ->from('/management/tickets/create')
+        ->post('/management/tickets', [
+            'name' => 'Tiket Presisi Berlebih',
+            'description' => 'Harga dengan skala desimal tidak valid.',
+            'price_weekday' => '30000.001',
+            'price_holiday' => '35000.00',
+        ])
+        ->assertSessionHasErrors('price_weekday');
+});
+
+test('ticket creation rejects prices above the decimal 12,2 maximum', function () {
+    $this->actingAs(User::factory()->create(['role' => 'admin']))
+        ->from('/management/tickets/create')
+        ->post('/management/tickets', [
+            'name' => 'Tiket Harga Terlalu Tinggi',
+            'description' => 'Harga melebihi batas kolom.',
+            'price_weekday' => '10000000000.00',
+            'price_holiday' => '35000.00',
+        ])
+        ->assertSessionHasErrors('price_weekday');
+});
+
+test('an admin can update ticket fields and status without changing its category', function () {
+    $ticketId = createTicketManagementTestProduct();
+
+    $this->actingAs(User::factory()->create(['role' => 'admin']))
+        ->put('/management/tickets/'.$ticketId, [
+            'name' => 'Nama Tiket Baru',
+            'description' => 'Deskripsi tiket terbaru.',
+            'price_weekday' => 32000,
+            'price_holiday' => 42000,
+            'is_active' => false,
+            'category' => 'paket_sekolah',
+        ])
+        ->assertRedirect('/management/tickets');
+
+    $ticket = DB::table('products')->find($ticketId);
+
+    expect($ticket->name)->toBe('Nama Tiket Baru')
+        ->and($ticket->description)->toBe('Deskripsi tiket terbaru.')
+        ->and((float) $ticket->price_weekday)->toBe(32000.0)
+        ->and((float) $ticket->price_holiday)->toBe(42000.0)
+        ->and((bool) $ticket->is_active)->toBeFalse()
+        ->and($ticket->category)->toBe('tiket_umum');
+});
+
+test('an admin can delete a ticket that is not used by an order or school request', function () {
+    $ticketId = createTicketManagementTestProduct();
+
+    $this->actingAs(User::factory()->create(['role' => 'admin']))
+        ->delete('/management/tickets/'.$ticketId)
+        ->assertRedirect('/management/tickets');
+
+    expect(DB::table('products')->where('id', $ticketId)->exists())->toBeFalse();
+});
+
+dataset('ticket reference tables', ['orders', 'school_requests']);
+
+test('an admin deactivates a ticket referenced by an order or school request instead of deleting it', function (string $table) {
+    createTicketManagementReferenceTables();
+    $ticketId = createTicketManagementTestProduct();
+    DB::table($table)->insert(['product_id' => $ticketId]);
+
+    $this->actingAs(User::factory()->create(['role' => 'admin']))
+        ->delete('/management/tickets/'.$ticketId)
+        ->assertRedirect('/management/tickets');
+
+    expect(DB::table('products')->where('id', $ticketId)->exists())->toBeTrue()
+        ->and((bool) DB::table('products')->where('id', $ticketId)->value('is_active'))->toBeFalse();
+})->with('ticket reference tables');

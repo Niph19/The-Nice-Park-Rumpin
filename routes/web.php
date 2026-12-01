@@ -6,6 +6,7 @@ use App\Http\Controllers\ManagementLoginController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\StaffAccountController;
+use App\Http\Controllers\TicketController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -22,6 +23,7 @@ Route::prefix('management')->name('management.')->group(function () {
     Route::post('/login', [ManagementLoginController::class, 'store'])->middleware('throttle:login')->name('login.store');
     Route::get('/', ManagementDashboardController::class)->middleware(['auth', 'role:petugas,admin'])->name('dashboard');
     Route::resource('staff', StaffAccountController::class)->except(['show', 'destroy'])->middleware(['auth', 'role:admin']);
+    Route::resource('tickets', TicketController::class)->except(['show'])->middleware(['auth', 'role:admin']);
 });
 
 Route::middleware('auth')->group(function () {
