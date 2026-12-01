@@ -31,6 +31,7 @@
             </form>
 
             <p class="mt-5 text-sm text-slate-600">Belum punya akun? <a href="{{ route('register') }}" class="font-medium text-sky-700 underline">Daftar</a></p>
+            <p class="mt-3 text-sm text-slate-600">Admin atau petugas? <a href="{{ route('management.login') }}" class="font-medium text-sky-700 underline">Masuk ke area pengelola</a></p>
         </main>
     </body>
 </html>

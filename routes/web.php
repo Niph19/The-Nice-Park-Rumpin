@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\ManagementDashboardController;
+use App\Http\Controllers\ManagementLoginController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationController;
 use Illuminate\Support\Facades\Route;
@@ -13,6 +15,12 @@ Route::get('/register', [RegistrationController::class, 'create'])->name('regist
 Route::post('/register', [RegistrationController::class, 'store'])->name('register.store');
 Route::get('/login', [LoginController::class, 'create'])->name('login');
 Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:login')->name('login.store');
+
+Route::prefix('management')->name('management.')->group(function () {
+    Route::get('/login', [ManagementLoginController::class, 'create'])->name('login');
+    Route::post('/login', [ManagementLoginController::class, 'store'])->middleware('throttle:login')->name('login.store');
+    Route::get('/', ManagementDashboardController::class)->middleware(['auth', 'role:petugas,admin'])->name('dashboard');
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
