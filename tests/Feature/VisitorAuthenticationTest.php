@@ -7,6 +7,35 @@ uses(RefreshDatabase::class);
 
 test('a visitor can open the login form', function () {
     $this->get('/login')->assertSuccessful();
+    $this->get('/forgot-password')->assertSuccessful();
+});
+
+test('a visitor can request and use a password reset link', function () {
+    \Illuminate\Support\Facades\Notification::fake();
+    $user = User::factory()->create(['email' => 'dewi@example.test', 'role' => 'pengunjung']);
+
+    $this->post('/forgot-password', ['email' => $user->email])->assertSessionHas('status');
+    \Illuminate\Support\Facades\Notification::assertSentTo($user, \Illuminate\Auth\Notifications\ResetPassword::class);
+    $token = \Illuminate\Support\Facades\Notification::sent($user, \Illuminate\Auth\Notifications\ResetPassword::class)->first()->token;
+
+    $this->post('/reset-password', [
+        'token' => $token,
+        'email' => $user->email,
+        'password' => 'new-password',
+        'password_confirmation' => 'new-password',
+    ])->assertRedirect('/login');
+
+    expect(\Illuminate\Support\Facades\Hash::check('new-password', $user->fresh()->password))->toBeTrue();
+    $this->post('/login', ['email' => $user->email, 'password' => 'new-password'])->assertRedirect('/');
+});
+
+test('password reset does not reveal or reset staff accounts', function () {
+    \Illuminate\Support\Facades\Notification::fake();
+    $staff = User::factory()->create(['email' => 'staff@example.test', 'role' => 'admin']);
+
+    $this->post('/forgot-password', ['email' => $staff->email])->assertSessionHas('error');
+    \Illuminate\Support\Facades\Notification::assertNothingSent();
+    expect(\Illuminate\Support\Facades\DB::table('password_reset_tokens')->where('email', $staff->email)->exists())->toBeFalse();
 });
 
 test('a visitor can log in with valid credentials', function () {

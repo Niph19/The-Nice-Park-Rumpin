@@ -17,6 +17,10 @@ Route::get('/register', [RegistrationController::class, 'create'])->name('regist
 Route::post('/register', [RegistrationController::class, 'store'])->name('register.store');
 Route::get('/login', [LoginController::class, 'create'])->name('login');
 Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:login')->name('login.store');
+Route::get('/forgot-password', [LoginController::class, 'requestPasswordReset'])->name('password.request');
+Route::post('/forgot-password', [LoginController::class, 'sendPasswordResetLink'])->middleware('throttle:login')->name('password.email');
+Route::get('/reset-password/{token}', [LoginController::class, 'resetPassword'])->name('password.reset');
+Route::post('/reset-password', [LoginController::class, 'updatePassword'])->middleware('throttle:login')->name('password.update');
 
 Route::prefix('management')->name('management.')->group(function () {
     Route::get('/login', [ManagementLoginController::class, 'create'])->name('login');
