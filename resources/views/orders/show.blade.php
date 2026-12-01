@@ -26,7 +26,15 @@
                 <div class="flex flex-wrap justify-between gap-2 py-3 text-lg font-semibold"><dt data-id="Total" data-en="Total">Total</dt><dd>Rp{{ number_format((float) $order->total_amount, 0, ',', '.') }}</dd></div>
                 <div class="flex flex-wrap justify-between gap-2 py-3"><dt data-id="Status" data-en="Status">Status</dt><dd class="font-medium" data-id="Menunggu pembayaran" data-en="Awaiting payment">Menunggu pembayaran</dd></div>
             </dl>
-            <p class="mt-5 rounded-lg bg-amber-50 p-4 text-sm leading-6 text-amber-950" role="status" data-id="Pembayaran belum tersedia. Pesanan dan kuota tetap menunggu pembayaran; fitur pembayaran dan pelepasan kuota akan tersedia pada tahap berikutnya." data-en="Payment is not available yet. This order and its quota reservation will remain pending; payment and quota release will be added in a later stage.">Pembayaran belum tersedia. Pesanan dan kuota tetap menunggu pembayaran; fitur pembayaran dan pelepasan kuota akan tersedia pada tahap berikutnya.</p>
+            @if ($order->status === 'menunggu_pembayaran' && ! $order->expires_at?->isPast())
+                @error('payment')<p class="mt-5 rounded-lg bg-amber-50 p-4 text-sm leading-6 text-amber-950" role="alert">{{ $message }}</p>@enderror
+                <form method="POST" action="{{ route('orders.payments.store', $order) }}" class="mt-5">
+                    @csrf
+                    <button type="submit" class="inline-flex rounded-lg bg-[var(--park-green)] px-5 py-3 font-semibold text-white focus:outline-none focus:ring-2 focus:ring-[var(--park-green)] focus:ring-offset-2" data-id="Bayar sekarang" data-en="Pay now">Bayar sekarang</button>
+                </form>
+            @else
+                <p class="mt-5 rounded-lg bg-amber-50 p-4 text-sm leading-6 text-amber-950" role="status" data-id="Pesanan ini tidak dapat dibayar saat ini." data-en="This order cannot be paid right now.">Pesanan ini tidak dapat dibayar saat ini.</p>
+            @endif
             <a href="{{ route('catalog.index') }}" class="mt-5 inline-flex rounded-lg border border-[var(--park-green)] px-4 py-2 font-medium text-[var(--park-green)] underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[var(--park-green)]" data-id="Kembali ke katalog" data-en="Back to catalog">Kembali ke katalog</a>
         </section>
     </main>

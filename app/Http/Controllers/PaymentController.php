@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Order;
+use App\Models\Payment;
+use App\Services\MidtransSnapService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+use Throwable;
+
+class PaymentController extends Controller
+{
+    public function store(Request $request, Order $order, MidtransSnapService $snap): RedirectResponse
+    {
+        abort_unless((int) $order->user_id === (int) $request->user()->id, 404);
+
+        if (blank(config('services.midtrans.server_key')) || blank(config('services.midtrans.client_key'))) {
+            throw ValidationException::withMessages([
+                'payment' => 'Pembayaran belum dikonfigurasi. Silakan coba lagi nanti.',
+            ]);
+        }
+
+        $payment = DB::transaction(function () use ($request, $order, $snap): Payment {
+            $order = Order::query()->whereKey($order->getKey())->lockForUpdate()->firstOrFail();
+
+            abort_unless((int) $order->user_id === (int) $request->user()->id, 404);
+            abort_unless($order->status === 'menunggu_pembayaran', 409);
+            abort_if($order->expires_at?->isPast(), 409);
+
+            $existingPayment = $order->payments()->where('status', 'pending')->latest('id')->first();
+
+            if ($existingPayment) {
+                return $existingPayment;
+            }
+
+            $amount = (float) $order->total_amount;
+
+            if ($amount <= 0 || $amount !== floor($amount)) {
+                throw ValidationException::withMessages([
+                    'payment' => 'Total pesanan tidak dapat diproses oleh metode pembayaran ini.',
+                ]);
+            }
+
+            $midtransOrderId = 'TNP-PAY-'.Str::upper((string) Str::ulid());
+
+            try {
+                $transaction = $snap->createTransaction([
+                    'transaction_details' => [
+                        'order_id' => $midtransOrderId,
+                        'gross_amount' => (int) $amount,
+                    ],
+                    'page_expiry' => [
+                        'duration' => 24,
+                        'unit' => 'hours',
+                    ],
+                ]);
+            } catch (Throwable $exception) {
+                Log::warning('Midtrans Snap token creation failed.', [
+                    'order_id' => $order->getKey(),
+                    'exception_type' => $exception::class,
+                ]);
+
+                throw ValidationException::withMessages([
+                    'payment' => 'Halaman pembayaran belum dapat dibuka. Silakan coba lagi.',
+                ]);
+            }
+
+            if (blank($transaction->token ?? null)) {
+                Log::warning('Midtrans Snap returned an empty token.', ['order_id' => $order->getKey()]);
+
+                throw ValidationException::withMessages([
+                    'payment' => 'Halaman pembayaran belum dapat dibuka. Silakan coba lagi.',
+                ]);
+            }
+
+            return $order->payments()->create([
+                'midtrans_order_id' => $midtransOrderId,
+                'snap_token' => $transaction->token,
+                'gross_amount' => $amount,
+                'status' => 'pending',
+            ]);
+        });
+
+        return redirect()->route('payments.show', $payment);
+    }
+
+    public function show(Request $request, Payment $payment): View
+    {
+        $payment->load(['order.product', 'order.dailyQuota']);
+        abort_unless((int) $payment->order->user_id === (int) $request->user()->id, 404);
+
+        return view('payments.show', [
+            'payment' => $payment,
+            'clientKey' => config('services.midtrans.client_key'),
+        ]);
+    }
+}

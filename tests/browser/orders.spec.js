@@ -21,6 +21,6 @@ test('visitor creates a general ticket order from the calendar and sees its serv
 
     await expect(page.getByRole('heading', { name: 'Ringkasan pesanan' })).toBeVisible();
     await expect(page.locator('dd').filter({ hasText: /60\.000/ })).toBeVisible();
-    await expect(page.getByText('Pembayaran belum tersedia.', { exact: false })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Bayar sekarang' })).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });

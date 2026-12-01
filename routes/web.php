@@ -7,6 +7,7 @@ use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ManagementDashboardController;
 use App\Http\Controllers\ManagementLoginController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\StaffAccountController;
@@ -61,4 +62,6 @@ Route::middleware(['auth', 'role:pengunjung'])->group(function () {
     Route::get('/orders/create', [GeneralTicketOrderController::class, 'create'])->name('orders.create');
     Route::post('/orders', [GeneralTicketOrderController::class, 'store'])->name('orders.store');
     Route::get('/orders/{order}', [GeneralTicketOrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}/payments', [PaymentController::class, 'store'])->name('orders.payments.store');
+    Route::get('/payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
 });
