@@ -1,7 +1,8 @@
 <?php
 
-use App\Http\Controllers\LoginController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\DailyQuotaController;
+use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ManagementDashboardController;
 use App\Http\Controllers\ManagementLoginController;
 use App\Http\Controllers\ProfileController;
@@ -37,6 +38,9 @@ Route::prefix('management')->name('management.')->group(function () {
     Route::get('/packages/{package}/edit', [TicketController::class, 'editPackage'])->middleware(['auth', 'role:admin'])->name('packages.edit');
     Route::put('/packages/{package}', [TicketController::class, 'updatePackage'])->middleware(['auth', 'role:admin'])->name('packages.update');
     Route::delete('/packages/{package}', [TicketController::class, 'destroyPackage'])->middleware(['auth', 'role:admin'])->name('packages.destroy');
+    Route::get('/quotas', [DailyQuotaController::class, 'index'])->middleware(['auth', 'role:admin'])->name('quotas.index');
+    Route::post('/quotas', [DailyQuotaController::class, 'store'])->middleware(['auth', 'role:admin'])->name('quotas.store');
+    Route::put('/quotas/{quota}', [DailyQuotaController::class, 'update'])->middleware(['auth', 'role:admin'])->name('quotas.update');
 });
 
 Route::middleware('auth')->group(function () {
