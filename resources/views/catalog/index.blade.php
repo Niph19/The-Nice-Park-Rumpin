@@ -22,6 +22,7 @@
             </a>
             <div class="flex items-center gap-4 text-sm font-medium sm:gap-7">
                 <a href="{{ route('home') }}" class="text-slate-700 hover:underline">Beranda</a>
+                <a href="{{ route('calendar.index') }}" class="text-slate-700 hover:underline" data-id="Kalender kuota" data-en="Availability calendar">Kalender kuota</a>
                 <button type="button" id="language-toggle" aria-label="Switch to English" aria-pressed="false" class="rounded px-1 py-1 underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[var(--park-green)]">ID</button>
                 <a href="{{ route('login') }}" class="rounded-full border border-[var(--park-green)] px-4 py-2 text-[var(--park-green)] hover:bg-[var(--park-green)] hover:text-white" data-id="Masuk" data-en="Sign in">Masuk</a>
             </div>

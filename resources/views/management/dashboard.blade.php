@@ -17,6 +17,7 @@
                 <p class="mt-3"><a href="{{ route('management.tickets.index') }}" class="font-medium text-sky-700 underline">Kelola tiket</a></p>
                 <p class="mt-3"><a href="{{ route('management.packages.index') }}" class="font-medium text-sky-700 underline">Kelola paket</a></p>
                 <p class="mt-3"><a href="{{ route('management.quotas.index') }}" class="font-medium text-sky-700 underline">Kelola kuota tanggal</a></p>
+                <p class="mt-3"><a href="{{ route('management.holidays.index') }}" class="font-medium text-sky-700 underline">Kelola hari libur</a></p>
             @endif
             <form method="POST" action="{{ route('logout') }}" class="mt-6">
                 @csrf

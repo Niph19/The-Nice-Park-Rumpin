@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DailyQuotaController;
+use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ManagementDashboardController;
 use App\Http\Controllers\ManagementLoginController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\StaffAccountController;
 use App\Http\Controllers\TicketController;
+use App\Http\Controllers\VisitCalendarController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -16,6 +18,7 @@ Route::get('/', function () {
 })->name('home');
 Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/catalog/{product}', [CatalogController::class, 'show'])->name('catalog.show');
+Route::get('/calendar', [VisitCalendarController::class, 'index'])->name('calendar.index');
 
 Route::get('/register', [RegistrationController::class, 'create'])->name('register');
 Route::post('/register', [RegistrationController::class, 'store'])->name('register.store');
@@ -41,6 +44,10 @@ Route::prefix('management')->name('management.')->group(function () {
     Route::get('/quotas', [DailyQuotaController::class, 'index'])->middleware(['auth', 'role:admin'])->name('quotas.index');
     Route::post('/quotas', [DailyQuotaController::class, 'store'])->middleware(['auth', 'role:admin'])->name('quotas.store');
     Route::put('/quotas/{quota}', [DailyQuotaController::class, 'update'])->middleware(['auth', 'role:admin'])->name('quotas.update');
+    Route::get('/holidays', [HolidayController::class, 'index'])->middleware(['auth', 'role:admin'])->name('holidays.index');
+    Route::post('/holidays', [HolidayController::class, 'store'])->middleware(['auth', 'role:admin'])->name('holidays.store');
+    Route::put('/holidays/{holiday}', [HolidayController::class, 'update'])->middleware(['auth', 'role:admin'])->name('holidays.update');
+    Route::delete('/holidays/{holiday}', [HolidayController::class, 'destroy'])->middleware(['auth', 'role:admin'])->name('holidays.destroy');
 });
 
 Route::middleware('auth')->group(function () {
