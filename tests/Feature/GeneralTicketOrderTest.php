@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -72,7 +73,8 @@ test('the visitor order stores a server calculated weekday price and reserves qu
         ->and($order->status)->toBe('menunggu_pembayaran')
         ->and((float) $order->unit_price)->toBe(30000.0)
         ->and((float) $order->total_amount)->toBe(60000.0)
-        ->and((int) DB::table('daily_quotas')->where('visit_date', '2027-01-05')->value('booked'))->toBe(2);
+        ->and((int) DB::table('daily_quotas')->where('visit_date', '2027-01-05')->value('booked'))->toBe(2)
+        ->and(Order::findOrFail($order->id)->statusLogs->pluck('status')->all())->toBe(['menunggu_pembayaran']);
 
     $this->get(route('orders.show', $order->id))
         ->assertSuccessful()
@@ -102,6 +104,27 @@ test('weekend and configured national holiday use the product holiday price', fu
         ->toBe([35000.0, 35000.0]);
 });
 
+test('each order receives a unique booking code', function () {
+    $this->travelTo(now()->setDate(2027, 1, 1));
+    $visitor = User::factory()->create();
+    $productId = addGeneralTicketProduct();
+    addVisitQuota('2027-01-02');
+    addVisitQuota('2027-01-03');
+
+    foreach (['2027-01-02', '2027-01-03'] as $date) {
+        $this->actingAs($visitor)->post(route('orders.store'), [
+            'product_id' => $productId,
+            'visit_date' => $date,
+            'quantity' => 1,
+        ])->assertRedirect();
+    }
+
+    $codes = DB::table('orders')->pluck('booking_code');
+
+    expect($codes)->toHaveCount(2)
+        ->and($codes->unique())->toHaveCount(2);
+});
+
 test('unconfigured closed full and past dates cannot create an order or reserve quota', function () {
     $this->travelTo(now()->setDate(2027, 1, 2));
     $visitor = User::factory()->create();
@@ -118,6 +141,7 @@ test('unconfigured closed full and past dates cannot create an order or reserve 
     }
 
     expect(DB::table('orders')->count())->toBe(0)
+        ->and(DB::table('order_status_logs')->count())->toBe(0)
         ->and((int) DB::table('daily_quotas')->where('visit_date', '2027-01-04')->value('booked'))->toBe(10)
         ->and(DB::table('daily_quotas')->where('visit_date', '2027-01-05')->exists())->toBeFalse();
 });

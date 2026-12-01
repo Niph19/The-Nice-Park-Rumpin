@@ -85,7 +85,7 @@ class GeneralTicketOrderController extends Controller
 
             $unitPrice = $prices->unitPrice($product, $date->toDateString());
 
-            return Order::query()->create([
+            $order = Order::query()->create([
                 'booking_code' => 'TNP-'.Str::upper((string) Str::ulid()),
                 'user_id' => $request->user()->id,
                 'product_id' => $product->id,
@@ -95,6 +95,10 @@ class GeneralTicketOrderController extends Controller
                 'total_amount' => $prices->total($unitPrice, $quantity),
                 'status' => 'menunggu_pembayaran',
             ]);
+
+            $order->statusLogs()->create(['status' => $order->status]);
+
+            return $order;
         });
 
         return redirect()->route('orders.show', $order);
