@@ -182,6 +182,41 @@ test('an admin can delete a ticket that is not used by an order or school reques
 
 dataset('ticket reference tables', ['orders', 'school_requests']);
 
+dataset('package types and approved terms', [
+    'group' => ['paket_rombongan', 10, 25000, 30000],
+    'school' => ['paket_sekolah', 30, 20000, 25000],
+]);
+
+test('an admin can create packages with approved minimums and per-participant prices', function (string $category, int $minimum, int $weekday, int $holiday) {
+    $this->actingAs(User::factory()->create(['role' => 'admin']))
+        ->post('/management/packages', [
+            'category' => $category,
+            'name' => 'Paket '.$category,
+            'description' => 'Akses mengikuti kebijakan tiket masuk umum.',
+            'terms_and_conditions' => 'Pemesanan sesuai kapasitas.',
+            'price_weekday' => $weekday,
+            'price_holiday' => $holiday,
+            'min_quantity' => 1,
+        ])->assertRedirect('/management/packages');
+
+    $package = DB::table('products')->where('name', 'Paket '.$category)->first();
+    expect($package->category)->toBe($category)
+        ->and((int) $package->min_quantity)->toBe($minimum)
+        ->and((int) $package->price_weekday)->toBe($weekday)
+        ->and((int) $package->price_holiday)->toBe($holiday)
+        ->and($package->terms_and_conditions)->toBe('Pemesanan sesuai kapasitas.');
+})->with('package types and approved terms');
+
+test('only admins can manage packages and general ticket prices remain unchanged', function () {
+    $ticketId = createTicketManagementTestProduct(['price_weekday' => 30000, 'price_holiday' => 35000]);
+
+    $this->actingAs(User::factory()->create(['role' => 'petugas']))
+        ->get('/management/packages')->assertForbidden();
+
+    expect((int) DB::table('products')->where('id', $ticketId)->value('price_weekday'))->toBe(30000)
+        ->and((int) DB::table('products')->where('id', $ticketId)->value('price_holiday'))->toBe(35000);
+});
+
 test('an admin deactivates a ticket referenced by an order or school request instead of deleting it', function (string $table) {
     createTicketManagementReferenceTables();
     $ticketId = createTicketManagementTestProduct();

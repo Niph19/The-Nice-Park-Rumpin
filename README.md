@@ -56,3 +56,22 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Data Demo Lokal
+
+Jalankan seeder pada database pengembangan atau testing:
+
+```bash
+php artisan migrate --seed
+```
+
+Kredensial berikut hanya untuk lingkungan lokal/testing; semua akun memakai password `password`:
+
+| Peran | Email |
+|---|---|
+| Admin | `test@example.com` |
+| Petugas | `petugas@example.test` |
+| Pengunjung | `pengunjung@example.test` |
+| Pengunjung kedua | `pengunjung2@example.test` |
+
+Produk paket rombongan dan sekolah memakai harga contoh sementara, bukan harga resmi. Sesuaikan sebelum digunakan sebagai data bisnis.

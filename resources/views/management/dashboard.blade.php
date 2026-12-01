@@ -15,6 +15,7 @@
             @if ($user->role === 'admin')
                 <p class="mt-5"><a href="{{ route('management.staff.index') }}" class="font-medium text-sky-700 underline">Kelola akun petugas</a></p>
                 <p class="mt-3"><a href="{{ route('management.tickets.index') }}" class="font-medium text-sky-700 underline">Kelola tiket</a></p>
+                <p class="mt-3"><a href="{{ route('management.packages.index') }}" class="font-medium text-sky-700 underline">Kelola paket</a></p>
             @endif
             <form method="POST" action="{{ route('logout') }}" class="mt-6">
                 @csrf

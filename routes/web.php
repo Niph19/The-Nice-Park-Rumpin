@@ -28,6 +28,12 @@ Route::prefix('management')->name('management.')->group(function () {
     Route::get('/', ManagementDashboardController::class)->middleware(['auth', 'role:petugas,admin'])->name('dashboard');
     Route::resource('staff', StaffAccountController::class)->except(['show', 'destroy'])->middleware(['auth', 'role:admin']);
     Route::resource('tickets', TicketController::class)->except(['show'])->middleware(['auth', 'role:admin']);
+    Route::get('/packages', [TicketController::class, 'packages'])->middleware(['auth', 'role:admin'])->name('packages.index');
+    Route::get('/packages/create', [TicketController::class, 'createPackage'])->middleware(['auth', 'role:admin'])->name('packages.create');
+    Route::post('/packages', [TicketController::class, 'storePackage'])->middleware(['auth', 'role:admin'])->name('packages.store');
+    Route::get('/packages/{package}/edit', [TicketController::class, 'editPackage'])->middleware(['auth', 'role:admin'])->name('packages.edit');
+    Route::put('/packages/{package}', [TicketController::class, 'updatePackage'])->middleware(['auth', 'role:admin'])->name('packages.update');
+    Route::delete('/packages/{package}', [TicketController::class, 'destroyPackage'])->middleware(['auth', 'role:admin'])->name('packages.destroy');
 });
 
 Route::middleware('auth')->group(function () {

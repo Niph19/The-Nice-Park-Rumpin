@@ -134,4 +134,79 @@ class TicketController extends Controller
             || ($sqlState === '23000' && str_contains($message, 'foreign key'))
             || ($driverCode === 19 && str_contains($message, 'foreign key'));
     }
+
+    public function packages(): View
+    {
+        return view('management.packages.index', [
+            'packages' => Product::query()->whereIn('category', ['paket_rombongan', 'paket_sekolah'])->orderBy('category')->orderBy('name')->paginate(15),
+        ]);
+    }
+
+    public function createPackage(): View
+    {
+        return view('management.packages.create');
+    }
+
+    public function storePackage(Request $request): RedirectResponse
+    {
+        $validated = $request->validate($this->packageRules());
+        $category = $validated['category'];
+        $validated['min_quantity'] = $category === 'paket_rombongan' ? 10 : 30;
+        $validated['is_active'] = true;
+
+        Product::create($validated);
+
+        return redirect()->route('management.packages.index')->with('status', 'Paket berhasil dibuat.');
+    }
+
+    public function editPackage(Product $package): View
+    {
+        $this->ensurePackage($package);
+
+        return view('management.packages.edit', ['package' => $package]);
+    }
+
+    public function updatePackage(Request $request, Product $package): RedirectResponse
+    {
+        $this->ensurePackage($package);
+        $validated = $request->validate($this->packageRules(true));
+        $category = $validated['category'];
+        $validated['min_quantity'] = $category === 'paket_rombongan' ? 10 : 30;
+        $package->update($validated);
+
+        return redirect()->route('management.packages.index')->with('status', 'Paket berhasil diperbarui.');
+    }
+
+    public function destroyPackage(Product $package): RedirectResponse
+    {
+        $this->ensurePackage($package);
+
+        if ($this->isReferenced($package)) {
+            $package->update(['is_active' => false]);
+            $message = 'Paket digunakan, sehingga statusnya dinonaktifkan.';
+        } else {
+            $package->delete();
+            $message = 'Paket berhasil dihapus.';
+        }
+
+        return redirect()->route('management.packages.index')->with('status', $message);
+    }
+
+    private function packageRules(bool $updating = false): array
+    {
+        return [
+            'category' => ['required', 'in:paket_rombongan,paket_sekolah'],
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string'],
+            'terms_and_conditions' => ['nullable', 'string'],
+            'price_weekday' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
+            'price_holiday' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
+            ...($updating ? ['is_active' => ['required', 'boolean']] : []),
+        ];
+    }
+
+    private function ensurePackage(Product $package): void
+    {
+        abort_unless(in_array($package->category, ['paket_rombongan', 'paket_sekolah'], true), 404);
+    }
 }

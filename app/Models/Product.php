@@ -12,6 +12,7 @@ class Product extends Model
         'category',
         'name',
         'description',
+        'terms_and_conditions',
         'price_weekday',
         'price_holiday',
         'min_quantity',
