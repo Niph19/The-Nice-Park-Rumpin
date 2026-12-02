@@ -51,6 +51,20 @@ test('the visitor can choose a configured calendar date and open the public tick
         ->assertSee('name="quantity"', false);
 });
 
+test('a guest is redirected to login before opening the ticket order form and returned there after login', function () {
+    $productId = addGeneralTicketProduct();
+    $visitDate = now()->addDay()->toDateString();
+    $intendedOrderUrl = route('orders.create', ['product_id' => $productId, 'visit_date' => $visitDate]);
+    $visitor = User::factory()->create(['email' => 'visitor@example.test', 'password' => 'visitor-password']);
+
+    $this->get($intendedOrderUrl)->assertRedirect(route('login'));
+
+    $this->post(route('login.store'), [
+        'email' => $visitor->email,
+        'password' => 'visitor-password',
+    ])->assertRedirect($intendedOrderUrl);
+});
+
 test('the visitor order stores a server calculated weekday price and reserves quota with the order', function () {
     $this->travelTo(now()->setDate(2027, 1, 4));
     $visitor = User::factory()->create();

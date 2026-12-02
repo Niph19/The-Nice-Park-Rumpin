@@ -22,6 +22,7 @@
     </style>
 </head>
 <body class="min-h-screen antialiased">
+    @include('management.partials.sidebar')
     <header class="border-b border-[var(--park-border)] bg-white">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
             <a href="{{ route('management.dashboard') }}" class="flex items-center gap-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--park-green)]">

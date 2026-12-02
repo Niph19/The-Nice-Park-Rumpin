@@ -8,6 +8,7 @@
         @endif
     </head>
     <body class="min-h-screen bg-slate-50 px-6 py-12 text-slate-900">
+    @include('management.partials.sidebar')
         <main class="mx-auto max-w-6xl rounded-xl bg-white p-8 shadow-sm ring-1 ring-slate-200">
             <div class="flex flex-wrap items-center justify-between gap-4"><h1 class="text-2xl font-semibold">Paket rombongan dan sekolah</h1><a href="{{ route('management.packages.create') }}" class="rounded-md bg-sky-700 px-4 py-2 font-medium text-white">Tambah paket</a></div>
             @if (session('status')) <p role="status" class="mt-4 text-sm text-green-700">{{ session('status') }}</p> @endif

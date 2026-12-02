@@ -9,6 +9,7 @@
         @endif
     </head>
     <body class="min-h-screen bg-slate-50 px-6 py-12 text-slate-900">
+    @include('management.partials.sidebar')
         <main class="mx-auto max-w-xl rounded-xl bg-white p-8 shadow-sm ring-1 ring-slate-200">
             <h1 class="text-2xl font-semibold">Ubah tiket umum</h1>
             <form method="POST" action="{{ route('management.tickets.update', $ticket) }}" class="mt-6 space-y-5">

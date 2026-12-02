@@ -23,54 +23,7 @@
     </style>
 </head>
 <body class="min-h-screen antialiased">
-    @php
-        $managementNavigation = [
-            ['route' => 'management.dashboard', 'label' => 'Dashboard', 'en' => 'Dashboard', 'icon' => '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/>'],
-            ['route' => 'management.orders.index', 'label' => 'Pesanan', 'en' => 'Orders', 'icon' => '<path d="M6 3h12l2 4H4l2-4Z"/><path d="M4 7v13h16V7M9 11h6"/>'],
-            ['route' => 'management.payments.index', 'label' => 'Pembayaran', 'en' => 'Payments', 'icon' => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>'],
-            ['route' => 'management.tickets.validation', 'label' => 'Validasi tiket', 'en' => 'Validate tickets', 'icon' => '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v6h-2z"/>'],
-            ['route' => 'management.school-requests.index', 'label' => 'Permintaan sekolah', 'en' => 'School requests', 'icon' => '<path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h.01M15 9h.01"/>'],
-        ];
-        if ($user->role === 'admin') {
-            $managementNavigation = array_merge($managementNavigation, [
-                ['route' => 'management.staff.index', 'label' => 'Akun petugas', 'en' => 'Staff accounts', 'icon' => '<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/>'],
-                ['route' => 'management.tickets.index', 'label' => 'Tiket', 'en' => 'Tickets', 'icon' => '<path d="M4 5h16v4a3 3 0 0 0 0 6v4H4v-4a3 3 0 0 0 0-6zM12 5v2M12 11v2M12 17v2"/>'],
-                ['route' => 'management.packages.index', 'label' => 'Paket', 'en' => 'Packages', 'icon' => '<path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/>'],
-                ['route' => 'management.quotas.index', 'label' => 'Kuota tanggal', 'en' => 'Daily quotas', 'icon' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h7"/>'],
-                ['route' => 'management.holidays.index', 'label' => 'Hari libur', 'en' => 'Holidays', 'icon' => '<path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M3 12h2m14 0h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4"/>'],
-                ['route' => 'management.reports.index', 'label' => 'Laporan', 'en' => 'Reports', 'icon' => '<path d="M4 19V5M4 19h17M8 15l4-4 3 2 5-6"/>'],
-                ['route' => 'management.content.index', 'label' => 'Konten situs', 'en' => 'Site content', 'icon' => '<path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/>'],
-            ]);
-        }
-    @endphp
-    <aside class="sticky top-0 z-30 border-b border-[var(--park-border)] bg-white lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col lg:border-b-0 lg:border-r">
-        <div class="flex items-center justify-between gap-3 px-4 py-3 lg:px-5 lg:py-6">
-            <a href="{{ route('management.dashboard') }}" class="flex min-w-0 items-center gap-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--park-green)]">
-                <img src="{{ asset('assets/brand/logo/logo.svg') }}" alt="Logo The Nice Park Rumpin" class="h-10 w-10 rounded-full object-contain">
-                <span class="text-sm font-semibold leading-tight">The Nice Park<br>Rumpin</span>
-            </a>
-            <button type="button" class="language-toggle rounded-md border border-[var(--park-border)] px-2.5 py-1 text-sm font-semibold text-[var(--park-green)] hover:bg-[#eaf2e8] focus:outline-none focus:ring-2 focus:ring-[var(--park-green)] lg:hidden" aria-label="Ganti bahasa ke English" aria-pressed="false" data-id="ID" data-en="EN">ID</button>
-        </div>
-        <nav class="flex max-w-full gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-y-auto lg:px-3 lg:pb-4" aria-label="Navigasi pengelola" data-aria-id="Navigasi pengelola" data-aria-en="Management navigation">
-            @foreach ($managementNavigation as $item)
-                @php
-                    $isActive = request()->routeIs($item['route']);
-                @endphp
-                <a href="{{ route($item['route']) }}" {{ $isActive ? 'aria-current=page' : '' }} @class(['flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--park-green)] lg:w-full', 'bg-[#eaf2e8] text-[var(--park-green)]' => $isActive, 'text-slate-700 hover:bg-slate-50 hover:text-[var(--park-green)]' => ! $isActive])>
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 shrink-0">{!! $item['icon'] !!}</svg>
-                    <span data-id="{{ $item['label'] }}" data-en="{{ $item['en'] }}">{{ $item['label'] }}</span>
-                </a>
-            @endforeach
-            <form method="POST" action="{{ route('logout') }}" class="shrink-0 lg:mt-auto lg:hidden">@csrf<button type="submit" class="rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600" data-id="Keluar" data-en="Log out">Keluar</button></form>
-        </nav>
-        <div class="hidden border-t border-[var(--park-border)] p-4 lg:block">
-            <p class="mb-3 truncate text-xs text-slate-600">{{ $user->name }} <span class="font-semibold text-[var(--park-green)]">· {{ ucfirst($user->role) }}</span></p>
-            <div class="flex items-center justify-between gap-3">
-                <button type="button" class="language-toggle rounded-md border border-[var(--park-border)] px-2.5 py-1 text-sm font-semibold text-[var(--park-green)] hover:bg-[#eaf2e8] focus:outline-none focus:ring-2 focus:ring-[var(--park-green)]" aria-label="Ganti bahasa ke English" aria-pressed="false" data-id="ID" data-en="EN">ID</button>
-                <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600" data-id="Keluar" data-en="Log out">Keluar</button></form>
-            </div>
-        </div>
-    </aside>
+    @include('management.partials.sidebar')
 
     <main class="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10 lg:ml-64">
         @if (session('status'))

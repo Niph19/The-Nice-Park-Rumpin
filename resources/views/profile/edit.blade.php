@@ -9,6 +9,7 @@
         @endif
     </head>
     <body class="min-h-screen bg-slate-50 px-6 py-12 text-slate-900">
+    @include('partials.customer-navigation')
         <main class="mx-auto max-w-md rounded-xl bg-white p-8 shadow-sm ring-1 ring-slate-200">
             <a href="{{ url('/') }}" class="text-sm font-medium text-sky-700 underline">Kembali</a>
             <h1 class="mt-4 text-2xl font-semibold">Profil Pengunjung</h1>

@@ -9,6 +9,7 @@
         @endif
     </head>
     <body class="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 sm:px-6 sm:py-12">
+    @include('management.partials.sidebar')
         <main class="mx-auto max-w-5xl rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-8">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
