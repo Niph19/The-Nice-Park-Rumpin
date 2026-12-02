@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Services\DailyQuotaService;
 use App\Services\GeneralTicketPriceCalculator;
+use App\Services\VisitorCancellationService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,7 +41,7 @@ class GeneralTicketOrderController extends Controller
 
         $product = Product::query()
             ->whereKey($validated['product_id'])
-            ->where('category', 'tiket_umum')
+            ->whereIn('category', ['tiket_umum', 'paket_rombongan'])
             ->where('is_active', true)
             ->firstOrFail();
 
@@ -51,8 +52,10 @@ class GeneralTicketOrderController extends Controller
 
         abort_unless($quota && $quota->booked < $quota->quota, 404);
         $minimum = $product->min_quantity ?? 1;
-        $accountRemaining = max(0, self::DAILY_ACCOUNT_LIMIT - $this->activeQuantityFor($request->user()->id, $validated['visit_date']));
-        $maximum = min($quota->quota - $quota->booked, $accountRemaining);
+        $accountRemaining = $product->category === 'tiket_umum'
+            ? max(0, self::DAILY_ACCOUNT_LIMIT - $this->activeQuantityFor($request->user()->id, $validated['visit_date']))
+            : null;
+        $maximum = min($quota->quota - $quota->booked, $accountRemaining ?? PHP_INT_MAX);
 
         return view('orders.create', [
             'product' => $product,
@@ -62,6 +65,7 @@ class GeneralTicketOrderController extends Controller
             'accountRemaining' => $accountRemaining,
             'minimum' => $minimum,
             'maximum' => $maximum,
+            'isGroupPackage' => $product->category === 'paket_rombongan',
         ]);
     }
 
@@ -76,8 +80,8 @@ class GeneralTicketOrderController extends Controller
         $order = DB::transaction(function () use ($request, $validated, $quotas, $prices, $date): Order {
             $product = Product::query()->sharedLock()->find($validated['product_id']);
 
-            if (! $product || ! $product->is_active || $product->category !== 'tiket_umum') {
-                throw ValidationException::withMessages(['product_id' => 'Tiket umum tidak tersedia.']);
+            if (! $product || ! $product->is_active || ! in_array($product->category, ['tiket_umum', 'paket_rombongan'], true)) {
+                throw ValidationException::withMessages(['product_id' => 'Produk tidak tersedia.']);
             }
 
             $quantity = (int) $validated['quantity'];
@@ -88,10 +92,12 @@ class GeneralTicketOrderController extends Controller
             }
 
             $quota = $quotas->reserve($date->toDateString(), $quantity);
-            $existingQuantity = $this->activeQuantityFor($request->user()->id, $date->toDateString());
+            if ($product->category === 'tiket_umum') {
+                $existingQuantity = $this->activeQuantityFor($request->user()->id, $date->toDateString());
 
-            if ($existingQuantity + $quantity > self::DAILY_ACCOUNT_LIMIT) {
-                throw ValidationException::withMessages(['quantity' => 'Batas tiket per akun adalah 10 tiket per hari.']);
+                if ($existingQuantity + $quantity > self::DAILY_ACCOUNT_LIMIT) {
+                    throw ValidationException::withMessages(['quantity' => 'Batas tiket per akun adalah 10 tiket per hari.']);
+                }
             }
 
             $unitPrice = $prices->unitPrice($product, $date->toDateString());
@@ -128,6 +134,13 @@ class GeneralTicketOrderController extends Controller
                 'eTicket',
             ]),
         ]);
+    }
+
+    public function cancel(Request $request, Order $order, VisitorCancellationService $cancellations): RedirectResponse
+    {
+        $cancellations->cancelOrder($order, (int) $request->user()->id);
+
+        return redirect()->route('orders.show', $order)->with('status', 'Pesanan berhasil dibatalkan.');
     }
 
     private function activeQuantityFor(int $userId, string $visitDate): int

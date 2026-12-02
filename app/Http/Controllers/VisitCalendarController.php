@@ -20,7 +20,7 @@ class VisitCalendarController extends Controller
         ]);
 
         $product = isset($validated['product_id'])
-            ? Product::query()->whereKey($validated['product_id'])->where('category', 'tiket_umum')->where('is_active', true)->firstOrFail()
+            ? Product::query()->whereKey($validated['product_id'])->whereIn('category', ['tiket_umum', 'paket_rombongan'])->where('is_active', true)->firstOrFail()
             : null;
 
         $month = CarbonImmutable::parse(($validated['month'] ?? today()->format('Y-m')).'-01');

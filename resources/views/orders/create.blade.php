@@ -16,7 +16,7 @@
     <main class="mx-auto max-w-4xl px-5 py-10 sm:px-8 sm:py-14">
         <a href="{{ route('calendar.index', ['month' => substr($visitDate, 0, 7), 'product_id' => $product->id]) }}" class="font-medium text-[var(--park-green)] underline underline-offset-4" data-id="← Kembali ke kalender" data-en="← Back to calendar">← Kembali ke kalender</a>
         <section class="mt-7 rounded-2xl border border-[#dfe7db] bg-white p-6 shadow-sm sm:p-9">
-            <h1 class="text-3xl font-semibold tracking-tight" data-id="Pesan tiket umum" data-en="Order general admission">Pesan tiket umum</h1>
+            <h1 class="text-3xl font-semibold tracking-tight" data-id="{{ $isGroupPackage ? 'Pesan paket rombongan' : 'Pesan tiket umum' }}" data-en="{{ $isGroupPackage ? 'Order group package' : 'Order general admission' }}">{{ $isGroupPackage ? 'Pesan paket rombongan' : 'Pesan tiket umum' }}</h1>
             <p class="mt-2 text-slate-600" data-id="Tinjau tanggal dan jumlah sebelum membuat pesanan." data-en="Review the date and quantity before creating your order.">Tinjau tanggal dan jumlah sebelum membuat pesanan.</p>
             <div class="mt-6 rounded-xl bg-[#f7f5ed] p-4 sm:p-5">
                 <p class="text-sm font-medium text-[var(--park-green)]" data-id="Produk" data-en="Product">Produk</p>
@@ -31,21 +31,21 @@
                 <input type="hidden" name="product_id" value="{{ $product->id }}">
                 <input type="hidden" name="visit_date" value="{{ $visitDate }}">
                 <div>
-                    <label for="quantity" class="block text-sm font-medium" data-id="Jumlah tiket" data-en="Ticket quantity">Jumlah tiket</label>
+                    <label for="quantity" class="block text-sm font-medium" data-id="{{ $isGroupPackage ? 'Jumlah peserta' : 'Jumlah tiket' }}" data-en="{{ $isGroupPackage ? 'Number of participants' : 'Ticket quantity' }}">{{ $isGroupPackage ? 'Jumlah peserta' : 'Jumlah tiket' }}</label>
                     @if ($maximum < $minimum)
-                        <p class="mt-2 text-sm font-medium text-amber-900" role="alert" data-id="Batas kuota atau batas 10 tiket per akun untuk tanggal ini sudah tercapai." data-en="The quota or 10-ticket account limit for this date has been reached.">Batas kuota atau batas 10 tiket per akun untuk tanggal ini sudah tercapai.</p>
+                        <p class="mt-2 text-sm font-medium text-amber-900" role="alert" data-id="{{ $isGroupPackage ? 'Kuota untuk tanggal ini tidak mencukupi jumlah minimum peserta.' : 'Batas kuota atau batas 10 tiket per akun untuk tanggal ini sudah tercapai.' }}" data-en="{{ $isGroupPackage ? 'The remaining quota is below the minimum participant count.' : 'The quota or 10-ticket account limit for this date has been reached.' }}">{{ $isGroupPackage ? 'Kuota untuk tanggal ini tidak mencukupi jumlah minimum peserta.' : 'Batas kuota atau batas 10 tiket per akun untuk tanggal ini sudah tercapai.' }}</p>
                     @endif
                     <input id="quantity" name="quantity" type="number" inputmode="numeric" min="{{ $minimum }}" max="{{ $maximum }}" value="{{ old('quantity', $minimum) }}" required @disabled($maximum < $minimum) class="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-[var(--park-green)] focus:outline-none focus:ring-2 focus:ring-[var(--park-green)] disabled:cursor-not-allowed disabled:bg-slate-100 sm:max-w-48" aria-describedby="quantity-help quantity-error">
-                    <p id="quantity-help" class="mt-1 text-sm text-slate-600" data-id="Minimum {{ $minimum }} tiket. Maksimum {{ $maximum }} tiket untuk tanggal ini." data-en="Minimum {{ $minimum }} tickets. Maximum {{ $maximum }} tickets for this date.">Minimum {{ $minimum }} tiket. Maksimum {{ $maximum }} tiket untuk tanggal ini.</p>
-                    @error('quantity')<p id="quantity-error" class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>@enderror
-                    @error('visit_date')<p class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>@enderror
-                    @error('product_id')<p class="mt-1 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>@enderror
+                    <p id="quantity-help" class="mt-1 text-sm text-slate-600" data-id="Minimum {{ $minimum }} {{ $isGroupPackage ? 'peserta' : 'tiket' }}. Maksimum {{ $maximum }} {{ $isGroupPackage ? 'peserta' : 'tiket' }} untuk tanggal ini." data-en="Minimum {{ $minimum }} {{ $isGroupPackage ? 'participants' : 'tickets' }}. Maximum {{ $maximum }} {{ $isGroupPackage ? 'participants' : 'tickets' }} for this date.">Minimum {{ $minimum }} {{ $isGroupPackage ? 'peserta' : 'tiket' }}. Maksimum {{ $maximum }} {{ $isGroupPackage ? 'peserta' : 'tiket' }} untuk tanggal ini.</p>
+                    @error('quantity')<p id="quantity-error" class="mt-1 text-sm font-medium text-red-700" role="alert" data-id="{{ $message }}" data-en="Enter a whole number at or above the minimum, within the remaining quota.">{{ $message }}</p>@enderror
+                    @error('visit_date')<p class="mt-1 text-sm font-medium text-red-700" role="alert" data-id="{{ $message }}" data-en="Choose a future date with available quota.">{{ $message }}</p>@enderror
+                    @error('product_id')<p class="mt-1 text-sm font-medium text-red-700" role="alert" data-id="{{ $message }}" data-en="This product is unavailable.">{{ $message }}</p>@enderror
                 </div>
 
                 <div class="rounded-xl border border-[#dfe7db] p-4 sm:p-5" aria-live="polite">
                     <h2 class="font-semibold" data-id="Ringkasan harga" data-en="Price summary">Ringkasan harga</h2>
                     <dl class="mt-3 space-y-2 text-sm">
-                        <div class="flex justify-between gap-4"><dt data-id="Harga per tiket" data-en="Price per ticket">Harga per tiket</dt><dd id="unit-price" data-unit-price="{{ $unitPrice }}">Rp{{ number_format((float) $unitPrice, 0, ',', '.') }}</dd></div>
+                        <div class="flex justify-between gap-4"><dt data-id="{{ $isGroupPackage ? 'Harga per peserta' : 'Harga per tiket' }}" data-en="{{ $isGroupPackage ? 'Price per participant' : 'Price per ticket' }}">{{ $isGroupPackage ? 'Harga per peserta' : 'Harga per tiket' }}</dt><dd id="unit-price" data-unit-price="{{ $unitPrice }}">Rp{{ number_format((float) $unitPrice, 0, ',', '.') }}</dd></div>
                         <div class="flex justify-between gap-4"><dt data-id="Jumlah" data-en="Quantity">Jumlah</dt><dd id="summary-quantity">{{ old('quantity', $minimum) }}</dd></div>
                         <div class="flex justify-between gap-4 border-t border-slate-200 pt-2 text-base font-semibold"><dt data-id="Total" data-en="Total">Total</dt><dd id="summary-total">Rp{{ number_format((float) $unitPrice * $minimum, 0, ',', '.') }}</dd></div>
                     </dl>

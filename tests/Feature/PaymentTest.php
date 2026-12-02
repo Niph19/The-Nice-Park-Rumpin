@@ -52,6 +52,7 @@ function configureMidtransForPaymentTests(): void
 }
 
 it('creates a Snap token from the stored order total and renders the owner checkout', function () {
+    $this->travelTo(now());
     $owner = User::factory()->create();
     $order = createPaymentTestOrder($owner);
     configureMidtransForPaymentTests();

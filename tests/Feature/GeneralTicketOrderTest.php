@@ -150,7 +150,7 @@ test('only active general ticket products can be ordered and guests must log in'
     $this->travelTo(now()->setDate(2027, 1, 1));
     $productId = addGeneralTicketProduct();
     $inactiveId = addGeneralTicketProduct(['name' => 'Nonaktif', 'is_active' => false]);
-    $groupId = addGeneralTicketProduct(['category' => 'paket_rombongan', 'name' => 'Rombongan']);
+    $schoolPackageId = addGeneralTicketProduct(['category' => 'paket_sekolah', 'name' => 'Paket Sekolah']);
     addVisitQuota('2027-01-02');
 
     $this->post(route('orders.store'), [
@@ -167,7 +167,7 @@ test('only active general ticket products can be ordered and guests must log in'
         ])->assertForbidden();
 
     $visitor = User::factory()->create();
-    foreach ([$inactiveId, $groupId] as $invalidProductId) {
+    foreach ([$inactiveId, $schoolPackageId] as $invalidProductId) {
         $this->actingAs($visitor)->post(route('orders.store'), [
             'product_id' => $invalidProductId,
             'visit_date' => '2027-01-02',

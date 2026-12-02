@@ -32,4 +32,9 @@ class Notification extends Model
     {
         return $this->belongsTo(Order::class);
     }
+
+    public function schoolRequest(): BelongsTo
+    {
+        return $this->belongsTo(SchoolRequest::class);
+    }
 }

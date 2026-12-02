@@ -15,6 +15,7 @@
     </nav></header>
     <main class="mx-auto max-w-4xl px-5 py-10 sm:px-8 sm:py-14">
         <section class="rounded-2xl border border-[#dfe7db] bg-white p-6 shadow-sm sm:p-9">
+            @if (session('status'))<p role="status" class="mb-5 rounded-lg bg-emerald-50 p-4 text-sm text-emerald-900">{{ session('status') }}</p>@endif
             @php
                 $orderLabels = [
                     'menunggu_pembayaran' => ['Menunggu pembayaran', 'Awaiting payment'],
@@ -39,8 +40,8 @@
             <dl class="mt-6 divide-y divide-slate-200 rounded-xl border border-slate-200 px-4">
                 <div class="flex flex-wrap justify-between gap-2 py-3"><dt data-id="Produk" data-en="Product">Produk</dt><dd class="font-medium">{{ $order->product->name }}</dd></div>
                 <div class="flex flex-wrap justify-between gap-2 py-3"><dt data-id="Tanggal kunjungan" data-en="Visit date">Tanggal kunjungan</dt><dd class="font-medium">{{ $order->dailyQuota->visit_date->format('d/m/Y') }}</dd></div>
-                <div class="flex flex-wrap justify-between gap-2 py-3"><dt data-id="Jumlah tiket" data-en="Ticket quantity">Jumlah tiket</dt><dd class="font-medium">{{ $order->quantity }}</dd></div>
-                <div class="flex flex-wrap justify-between gap-2 py-3"><dt data-id="Harga per tiket" data-en="Price per ticket">Harga per tiket</dt><dd class="font-medium">Rp{{ number_format((float) $order->unit_price, 0, ',', '.') }}</dd></div>
+                <div class="flex flex-wrap justify-between gap-2 py-3"><dt data-id="{{ $order->product->category === 'paket_rombongan' ? 'Jumlah peserta' : 'Jumlah tiket' }}" data-en="{{ $order->product->category === 'paket_rombongan' ? 'Participants' : 'Ticket quantity' }}">{{ $order->product->category === 'paket_rombongan' ? 'Jumlah peserta' : 'Jumlah tiket' }}</dt><dd class="font-medium">{{ $order->quantity }}</dd></div>
+                <div class="flex flex-wrap justify-between gap-2 py-3"><dt data-id="{{ $order->product->category === 'paket_rombongan' ? 'Harga per peserta' : 'Harga per tiket' }}" data-en="{{ $order->product->category === 'paket_rombongan' ? 'Price per participant' : 'Price per ticket' }}">{{ $order->product->category === 'paket_rombongan' ? 'Harga per peserta' : 'Harga per tiket' }}</dt><dd class="font-medium">Rp{{ number_format((float) $order->unit_price, 0, ',', '.') }}</dd></div>
                 <div class="flex flex-wrap justify-between gap-2 py-3"><dt data-id="Perhitungan" data-en="Calculation">Perhitungan</dt><dd class="font-medium">{{ $order->quantity }} × Rp{{ number_format((float) $order->unit_price, 0, ',', '.') }}</dd></div>
                 <div class="flex flex-wrap justify-between gap-2 py-3 text-lg font-semibold"><dt data-id="Total" data-en="Total">Total</dt><dd>Rp{{ number_format((float) $order->total_amount, 0, ',', '.') }}</dd></div>
                 <div class="flex flex-wrap justify-between gap-2 py-3"><dt data-id="Status pesanan" data-en="Order status">Status pesanan</dt><dd class="font-semibold" data-id="{{ $orderStatusId }}" data-en="{{ $orderStatusEn }}">{{ $orderStatusId }}</dd></div>
@@ -74,6 +75,12 @@
                     @csrf
                     <button type="submit" class="inline-flex rounded-lg bg-[var(--park-green)] px-5 py-3 font-semibold text-white focus:outline-none focus:ring-2 focus:ring-[var(--park-green)] focus:ring-offset-2" data-id="Lanjutkan pembayaran" data-en="Continue to payment">Lanjutkan pembayaran</button>
                 </form>
+                @if ($order->latestPayment?->status !== 'pending')
+                    <form method="POST" action="{{ route('orders.cancel', $order) }}" class="mt-3">
+                        @csrf
+                        <button type="submit" class="inline-flex rounded-lg border border-red-700 px-5 py-3 font-semibold text-red-800 underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-red-700 focus:ring-offset-2" data-id="Batalkan pesanan" data-en="Cancel order">Batalkan pesanan</button>
+                    </form>
+                @endif
                 @if ($order->latestPayment)
                     <form method="POST" action="{{ route('orders.payments.status', $order) }}" class="mt-3">
                         @csrf
@@ -82,6 +89,12 @@
                 @endif
             @elseif (! in_array($order->status, ['dibayar', 'selesai'], true))
                 <p class="mt-5 rounded-lg bg-amber-50 p-4 text-sm leading-6 text-amber-950" role="status" data-id="Pesanan ini tidak dapat dibayar saat ini." data-en="This order cannot be paid right now.">Pesanan ini tidak dapat dibayar saat ini.</p>
+                @if ($order->status === 'menunggu_pembayaran' && $order->latestPayment?->status !== 'pending')
+                    <form method="POST" action="{{ route('orders.cancel', $order) }}" class="mt-3">
+                        @csrf
+                        <button type="submit" class="inline-flex rounded-lg border border-red-700 px-5 py-3 font-semibold text-red-800 underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-red-700 focus:ring-offset-2" data-id="Batalkan pesanan" data-en="Cancel order">Batalkan pesanan</button>
+                    </form>
+                @endif
             @endif
             <div class="mt-5 flex flex-wrap gap-5"><a href="{{ route('orders.index') }}" class="inline-flex font-medium text-[var(--park-green)] underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[var(--park-green)]" data-id="Kembali ke riwayat pesanan" data-en="Back to order history">Kembali ke riwayat pesanan</a><a href="{{ route('catalog.index') }}" class="inline-flex font-medium text-[var(--park-green)] underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[var(--park-green)]" data-id="Kembali ke katalog" data-en="Back to catalog">Kembali ke katalog</a></div>
         </section>

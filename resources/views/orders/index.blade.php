@@ -14,6 +14,7 @@
             <a href="{{ route('home') }}" class="flex items-center gap-3"><img src="{{ asset('assets/brand/logo/logo.svg') }}" alt="Logo The Nice Park Rumpin" class="h-11 w-11 rounded-full object-contain"><span class="text-sm font-semibold">The Nice Park<br>Rumpin</span></a>
             <div class="flex items-center gap-5">
                 <a href="{{ route('orders.index') }}" aria-current="page" class="text-sm font-semibold text-[var(--park-green)] underline underline-offset-4" data-id="Pesanan" data-en="Orders">Pesanan</a>
+                <a href="{{ route('school-requests.index') }}" class="text-sm font-medium text-[var(--park-green)] underline underline-offset-4" data-id="Permintaan sekolah" data-en="School requests">Permintaan sekolah</a>
                 <button type="button" id="language-toggle" aria-label="Ganti bahasa ke English" aria-pressed="false" class="rounded px-1 py-1 underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[var(--park-green)]" data-id="ID" data-en="EN">ID</button>
             </div>
         </nav>
@@ -74,7 +75,7 @@
                         <dl class="mt-5 grid gap-x-8 gap-y-4 border-t border-slate-100 pt-5 sm:grid-cols-2">
                             <div><dt class="text-sm text-slate-600" data-id="Produk" data-en="Product">Produk</dt><dd class="mt-1 font-medium">{{ $order->product->name }}</dd></div>
                             <div><dt class="text-sm text-slate-600" data-id="Tanggal kunjungan" data-en="Visit date">Tanggal kunjungan</dt><dd class="mt-1 font-medium">{{ $order->dailyQuota->visit_date->format('d/m/Y') }}</dd></div>
-                            <div><dt class="text-sm text-slate-600" data-id="Jumlah orang" data-en="Visitors">Jumlah orang</dt><dd class="mt-1 font-medium">{{ $order->quantity }}</dd></div>
+                            <div><dt class="text-sm text-slate-600" data-id="{{ $order->product->category === 'paket_rombongan' ? 'Jumlah peserta' : 'Jumlah orang' }}" data-en="{{ $order->product->category === 'paket_rombongan' ? 'Participants' : 'Visitors' }}">{{ $order->product->category === 'paket_rombongan' ? 'Jumlah peserta' : 'Jumlah orang' }}</dt><dd class="mt-1 font-medium">{{ $order->quantity }}</dd></div>
                             <div><dt class="text-sm text-slate-600" data-id="Total pesanan" data-en="Order total">Total pesanan</dt><dd class="mt-1 font-semibold">Rp{{ number_format((float) $order->total_amount, 0, ',', '.') }}</dd></div>
                         </dl>
                         <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">

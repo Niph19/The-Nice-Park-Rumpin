@@ -1,10 +1,8 @@
 <?php
 
 use App\Models\User;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 uses(RefreshDatabase::class);
 
@@ -18,14 +16,6 @@ function createTicketManagementTestProduct(array $overrides = []): int
         'price_holiday' => 35000,
         'is_active' => true,
     ], $overrides));
-}
-
-function createTicketManagementReferenceTables(): void
-{
-    Schema::create('school_requests', function (Blueprint $table): void {
-        $table->id();
-        $table->unsignedBigInteger('product_id');
-    });
 }
 
 dataset('non-admin ticket roles', ['petugas', 'pengunjung']);
@@ -213,7 +203,6 @@ test('only admins can manage packages and general ticket prices remain unchanged
 });
 
 test('an admin deactivates a ticket referenced by an order or school request instead of deleting it', function (string $table) {
-    createTicketManagementReferenceTables();
     $ticketId = createTicketManagementTestProduct();
 
     if ($table === 'orders') {
@@ -228,7 +217,19 @@ test('an admin deactivates a ticket referenced by an order or school request ins
             'created_at' => now(), 'updated_at' => now(),
         ]);
     } else {
-        DB::table($table)->insert(['product_id' => $ticketId]);
+        $user = User::factory()->create();
+        DB::table($table)->insert([
+            'user_id' => $user->id,
+            'product_id' => $ticketId,
+            'school_name' => 'SMP Contoh',
+            'pic_name' => 'Budi',
+            'contact_phone' => '081234567890',
+            'visit_date' => now()->addDay()->toDateString(),
+            'participant_count' => 30,
+            'status' => 'diajukan',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
     }
 
     $this->actingAs(User::factory()->create(['role' => 'admin']))
