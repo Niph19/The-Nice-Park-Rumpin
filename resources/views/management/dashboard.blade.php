@@ -33,6 +33,7 @@
                 <a href="{{ route('management.dashboard') }}" aria-current="page" class="text-sm font-semibold text-[var(--park-green)] underline underline-offset-4" data-id="Dashboard" data-en="Dashboard">Dashboard</a>
                 <a href="{{ route('management.orders.index') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)] hover:underline underline-offset-4" data-id="Pesanan" data-en="Orders">Pesanan</a>
                 <a href="{{ route('management.payments.index') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)] hover:underline underline-offset-4" data-id="Pembayaran" data-en="Payments">Pembayaran</a>
+                <a href="{{ route('management.tickets.validation') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)] hover:underline underline-offset-4" data-id="Validasi tiket" data-en="Validate tickets">Validasi tiket</a>
                 <a href="{{ route('management.school-requests.index') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)] hover:underline underline-offset-4" data-id="Permintaan sekolah" data-en="School requests">Permintaan sekolah</a>
                 @if ($user->role === 'admin')
                     <a href="{{ route('management.staff.index') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)] hover:underline underline-offset-4" data-id="Akun petugas" data-en="Staff accounts">Akun petugas</a>

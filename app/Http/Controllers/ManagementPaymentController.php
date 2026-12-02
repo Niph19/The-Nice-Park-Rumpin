@@ -3,9 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Payment;
+use App\Services\MidtransNotificationService;
+use App\Services\MidtransSnapService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Throwable;
 
 class ManagementPaymentController extends Controller
 {
@@ -42,5 +47,37 @@ class ManagementPaymentController extends Controller
             'payments' => $payments,
             'filters' => $filters,
         ]);
+    }
+
+    public function verify(
+        Request $request,
+        Payment $payment,
+        MidtransSnapService $midtrans,
+        MidtransNotificationService $notifications,
+    ): RedirectResponse {
+        if ($payment->status !== 'pending') {
+            return back()->with('payment_verification', 'unchanged');
+        }
+
+        try {
+            $verified = $midtrans->transactionStatus($payment->midtrans_order_id);
+        } catch (Throwable $exception) {
+            Log::warning('Manual Midtrans status check failed.', [
+                'payment_id' => $payment->getKey(),
+                'exception_type' => $exception::class,
+            ]);
+
+            return back()->with('payment_verification', 'unavailable');
+        }
+
+        $applied = $notifications->applyVerifiedStatus(
+            $payment,
+            $verified,
+            false,
+            'manual',
+            (int) $request->user()->getKey(),
+        );
+
+        return back()->with('payment_verification', $applied ? 'verified' : 'mismatch');
     }
 }

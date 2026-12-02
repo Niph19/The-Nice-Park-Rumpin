@@ -96,9 +96,14 @@ class MidtransNotificationService
         return true;
     }
 
-    public function applyVerifiedStatus(Payment $payment, object $verified, bool $locked = false): bool
-    {
-        $apply = function () use ($payment, $verified): bool {
+    public function applyVerifiedStatus(
+        Payment $payment,
+        object $verified,
+        bool $locked = false,
+        string $verificationType = 'otomatis',
+        ?int $verifiedBy = null,
+    ): bool {
+        $apply = function () use ($payment, $verified, $verificationType, $verifiedBy): bool {
             $payment = Payment::query()->whereKey($payment->getKey())->lockForUpdate()->first();
             $data = (array) $verified;
 
@@ -134,7 +139,8 @@ class MidtransNotificationService
             $payment->forceFill([
                 'payment_method' => $this->stringValue($data['payment_type'] ?? null) ?? $payment->payment_method,
                 'status' => $status,
-                'verification_type' => 'otomatis',
+                'verification_type' => $verificationType,
+                'verified_by' => $verifiedBy,
                 'verified_at' => now(),
                 'paid_at' => $status === 'berhasil'
                     ? $this->transactionPaidAt($data)

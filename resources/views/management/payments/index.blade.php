@@ -23,6 +23,7 @@
                 <a href="{{ route('management.dashboard') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)]" data-id="Dashboard" data-en="Dashboard">Dashboard</a>
                 <a href="{{ route('management.orders.index') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)]" data-id="Pesanan" data-en="Orders">Pesanan</a>
                 <a href="{{ route('management.payments.index') }}" aria-current="page" class="text-sm font-semibold text-[var(--park-green)] underline underline-offset-4" data-id="Pembayaran" data-en="Payments">Pembayaran</a>
+                <a href="{{ route('management.tickets.validation') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)]" data-id="Validasi tiket" data-en="Validate tickets">Validasi tiket</a>
                 <a href="{{ route('management.school-requests.index') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)]" data-id="Permintaan sekolah" data-en="School requests">Permintaan sekolah</a>
                 @if ($user->role === 'admin')
                     <a href="{{ route('management.staff.index') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)]" data-id="Akun petugas" data-en="Staff accounts">Akun petugas</a>
@@ -38,6 +39,15 @@
             <div><p class="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--park-green)]" data-id="Operasional" data-en="Operations">Operasional</p><h1 class="mt-1.5 text-2xl font-semibold tracking-tight sm:text-3xl" data-id="Pantau Pembayaran" data-en="Payment Monitoring">Pantau Pembayaran</h1></div>
             <p class="text-sm text-slate-600"><span data-id="Total hasil:" data-en="Total results:">Total hasil:</span> <span class="font-semibold text-slate-900">{{ $payments->total() }}</span></p>
         </div>
+        @if (session('payment_verification'))
+            @php($message = match (session('payment_verification')) {
+                'verified' => ['Status dari Midtrans sudah diperiksa dan dicatat.', 'Midtrans status was checked and recorded.'],
+                'unavailable' => ['Midtrans tidak dapat dihubungi. Status tidak diubah.', 'Midtrans could not be reached. Status was not changed.'],
+                'mismatch' => ['Data Midtrans tidak cocok atau belum dapat diterapkan.', 'Midtrans data did not match or could not be applied.'],
+                default => ['Pembayaran ini sudah tidak menunggu verifikasi.', 'This payment is no longer awaiting verification.'],
+            })
+            <p role="status" class="mt-4 rounded-lg border border-[var(--park-border)] bg-white px-4 py-3 text-sm" data-id="{{ $message[0] }}" data-en="{{ $message[1] }}">{{ $message[0] }}</p>
+        @endif
         @if ($errors->any())
             <div role="alert" class="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" data-id="Filter pembayaran tidak valid." data-en="Invalid payment filter.">Filter pembayaran tidak valid.</div>
         @endif
@@ -60,7 +70,11 @@
                         <td class="whitespace-nowrap py-3 pr-4 font-semibold">Rp{{ number_format((float) $payment->gross_amount, 0, ',', '.') }}</td>
                         <td class="py-3 pr-4">{{ $payment->payment_method ?? '—' }}</td>
                         <td class="py-3 pr-4"><span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $payment->status === 'pending' ? 'bg-amber-50 text-amber-800' : ($payment->status === 'berhasil' ? 'bg-[#eaf2e8] text-[var(--park-green)]' : 'bg-slate-100 text-slate-700') }}" data-id="{{ ['pending' => 'Menunggu', 'berhasil' => 'Berhasil', 'gagal' => 'Gagal', 'kedaluwarsa' => 'Kedaluwarsa'][$payment->status] }}" data-en="{{ ['pending' => 'Pending', 'berhasil' => 'Successful', 'gagal' => 'Failed', 'kedaluwarsa' => 'Expired'][$payment->status] }}">{{ ['pending' => 'Menunggu', 'berhasil' => 'Berhasil', 'gagal' => 'Gagal', 'kedaluwarsa' => 'Kedaluwarsa'][$payment->status] }}</span></td>
-                        <td class="py-3 text-xs text-slate-700">{{ $payment->verifiedBy?->name ?? ($payment->verification_type === 'otomatis' ? 'Otomatis' : '—') }}</td>
+                        <td class="py-3 text-xs text-slate-700">{{ $payment->verifiedBy?->name ?? ($payment->verification_type === 'otomatis' ? 'Otomatis' : '—') }}
+                            @if ($payment->status === 'pending')
+                                <form method="POST" action="{{ route('management.payments.verify', $payment) }}" class="mt-2">@csrf<button type="submit" class="rounded-md border border-[var(--park-green)] px-2 py-1 font-semibold text-[var(--park-green)]" data-id="Periksa Midtrans" data-en="Check Midtrans">Periksa Midtrans</button></form>
+                            @endif
+                        </td>
                     </tr>@endforeach</tbody>
                 </table></div>
                 <div class="mt-5">{{ $payments->onEachSide(1)->links() }}</div>

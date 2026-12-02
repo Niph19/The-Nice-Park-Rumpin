@@ -7,6 +7,7 @@ use App\Http\Controllers\GeneralTicketOrderController;
 use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ManagementDashboardController;
+use App\Http\Controllers\ManagementETicketController;
 use App\Http\Controllers\ManagementLoginController;
 use App\Http\Controllers\ManagementOrderController;
 use App\Http\Controllers\ManagementPaymentController;
@@ -63,6 +64,9 @@ Route::prefix('management')->name('management.')->group(function () {
     Route::get('/orders', [ManagementOrderController::class, 'index'])->middleware(['auth', 'role:petugas,admin'])->name('orders.index');
     Route::get('/orders/{order}', [ManagementOrderController::class, 'show'])->middleware(['auth', 'role:petugas,admin'])->name('orders.show');
     Route::get('/payments', [ManagementPaymentController::class, 'index'])->middleware(['auth', 'role:petugas,admin'])->name('payments.index');
+    Route::post('/payments/{payment}/verify', [ManagementPaymentController::class, 'verify'])->middleware(['auth', 'role:petugas,admin'])->name('payments.verify');
+    Route::get('/tickets/validate', [ManagementETicketController::class, 'create'])->middleware(['auth', 'role:petugas,admin'])->name('tickets.validation');
+    Route::post('/tickets/validate', [ManagementETicketController::class, 'store'])->middleware(['auth', 'role:petugas,admin'])->name('tickets.validate');
 });
 
 Route::middleware('auth')->group(function () {
