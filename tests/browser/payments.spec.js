@@ -15,7 +15,10 @@ test('visitor uses Snap and browser callbacks leave the order awaiting server ve
         if (request.method() === 'POST') postRequests.push(request.url());
     });
     await page.goto('/payments/1');
+    await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.getByRole('heading', { name: 'Selesaikan pembayaran' })).toBeVisible();
+    await expect(page.getByText('Batas waktu pembayaran:')).toBeVisible();
+    await expect(page.getByText(/\d{2}\/\d{2}\/\d{4} \d{2}:\d{2} WIB/)).toBeVisible();
     await page.getByRole('button', { name: 'Pilih metode pembayaran' }).click();
 
     await page.evaluate(() => window.__snapCallbacks.onPending());

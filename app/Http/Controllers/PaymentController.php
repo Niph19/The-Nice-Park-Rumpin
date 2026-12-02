@@ -48,6 +48,7 @@ class PaymentController extends Controller
             }
 
             $midtransOrderId = 'TNP-PAY-'.Str::upper((string) Str::ulid());
+            $pageExpiresAt = now()->addHours(24);
 
             try {
                 $transaction = $snap->createTransaction([
@@ -78,6 +79,8 @@ class PaymentController extends Controller
                     'payment' => 'Halaman pembayaran belum dapat dibuka. Silakan coba lagi.',
                 ]);
             }
+
+            $order->update(['expires_at' => $pageExpiresAt]);
 
             return $order->payments()->create([
                 'midtrans_order_id' => $midtransOrderId,

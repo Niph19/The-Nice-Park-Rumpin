@@ -7,6 +7,7 @@ use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ManagementDashboardController;
 use App\Http\Controllers\ManagementLoginController;
+use App\Http\Controllers\MidtransNotificationController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationController;
@@ -21,6 +22,7 @@ Route::get('/', function () {
 Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/catalog/{product}', [CatalogController::class, 'show'])->name('catalog.show');
 Route::get('/calendar', [VisitCalendarController::class, 'index'])->name('calendar.index');
+Route::post('/midtrans/notifications', MidtransNotificationController::class)->name('midtrans.notifications');
 
 Route::get('/register', [RegistrationController::class, 'create'])->name('register');
 Route::post('/register', [RegistrationController::class, 'store'])->name('register.store');

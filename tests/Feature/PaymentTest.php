@@ -74,9 +74,12 @@ it('creates a Snap token from the stored order total and renders the owner check
         'status' => 'pending',
     ]);
     $this->assertDatabaseHas('orders', ['id' => $order->id, 'status' => 'menunggu_pembayaran']);
+    expect($order->fresh()->expires_at->timestamp)->toBe(now()->addHours(24)->timestamp);
 
     $this->get(route('payments.show', $payment))
         ->assertOk()
+        ->assertSee('Batas waktu pembayaran:')
+        ->assertSee('WIB')
         ->assertSee('test-client-key')
         ->assertSee('sandbox-snap-token')
         ->assertSee('onSuccess')

@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['role' => EnsureUserHasRole::class]);
+        $middleware->validateCsrfTokens(except: ['midtrans/notifications']);
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('management', 'management/*')
             ? route('management.login')
             : route('login'));
