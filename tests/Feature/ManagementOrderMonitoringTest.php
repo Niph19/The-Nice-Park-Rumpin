@@ -179,6 +179,7 @@ test('management order detail shows stored snapshot, payments, status timeline, 
     ETicket::query()->create([
         'order_id' => $order->id,
         'qr_token' => 'SECRET-RAW-QR-TOKEN-XYZ',
+        'status' => 'belum_dipakai',
         'issued_at' => now(),
     ]);
 

@@ -9,6 +9,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ManagementDashboardController;
 use App\Http\Controllers\ManagementLoginController;
 use App\Http\Controllers\ManagementOrderController;
+use App\Http\Controllers\ManagementPaymentController;
 use App\Http\Controllers\ManagementSchoolRequestController;
 use App\Http\Controllers\MidtransNotificationController;
 use App\Http\Controllers\PaymentController;
@@ -61,6 +62,7 @@ Route::prefix('management')->name('management.')->group(function () {
     Route::post('/school-requests/{schoolRequest}/review', [ManagementSchoolRequestController::class, 'review'])->middleware(['auth', 'role:petugas,admin'])->name('school-requests.review');
     Route::get('/orders', [ManagementOrderController::class, 'index'])->middleware(['auth', 'role:petugas,admin'])->name('orders.index');
     Route::get('/orders/{order}', [ManagementOrderController::class, 'show'])->middleware(['auth', 'role:petugas,admin'])->name('orders.show');
+    Route::get('/payments', [ManagementPaymentController::class, 'index'])->middleware(['auth', 'role:petugas,admin'])->name('payments.index');
 });
 
 Route::middleware('auth')->group(function () {
