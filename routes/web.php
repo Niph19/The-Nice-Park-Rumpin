@@ -8,6 +8,7 @@ use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ManagementDashboardController;
 use App\Http\Controllers\ManagementLoginController;
+use App\Http\Controllers\ManagementSchoolRequestController;
 use App\Http\Controllers\MidtransNotificationController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
@@ -54,6 +55,9 @@ Route::prefix('management')->name('management.')->group(function () {
     Route::post('/holidays', [HolidayController::class, 'store'])->middleware(['auth', 'role:admin'])->name('holidays.store');
     Route::put('/holidays/{holiday}', [HolidayController::class, 'update'])->middleware(['auth', 'role:admin'])->name('holidays.update');
     Route::delete('/holidays/{holiday}', [HolidayController::class, 'destroy'])->middleware(['auth', 'role:admin'])->name('holidays.destroy');
+    Route::get('/school-requests', [ManagementSchoolRequestController::class, 'index'])->middleware(['auth', 'role:petugas,admin'])->name('school-requests.index');
+    Route::get('/school-requests/{schoolRequest}', [ManagementSchoolRequestController::class, 'show'])->middleware(['auth', 'role:petugas,admin'])->name('school-requests.show');
+    Route::post('/school-requests/{schoolRequest}/review', [ManagementSchoolRequestController::class, 'review'])->middleware(['auth', 'role:petugas,admin'])->name('school-requests.review');
 });
 
 Route::middleware('auth')->group(function () {
@@ -71,6 +75,8 @@ Route::middleware(['auth', 'role:pengunjung'])->group(function () {
     Route::get('/school-requests', [SchoolRequestController::class, 'index'])->name('school-requests.index');
     Route::get('/school-requests/create', [SchoolRequestController::class, 'create'])->name('school-requests.create');
     Route::post('/school-requests', [SchoolRequestController::class, 'store'])->name('school-requests.store');
+    Route::get('/school-requests/{schoolRequest}/edit', [SchoolRequestController::class, 'edit'])->name('school-requests.edit');
+    Route::put('/school-requests/{schoolRequest}', [SchoolRequestController::class, 'update'])->name('school-requests.update');
     Route::post('/school-requests/{schoolRequest}/cancel', [SchoolRequestController::class, 'cancel'])->name('school-requests.cancel');
     Route::get('/tickets/{ticket}/download', [ETicketController::class, 'download'])->name('tickets.download');
     Route::post('/orders/{order}/payments', [PaymentController::class, 'store'])->name('orders.payments.store');

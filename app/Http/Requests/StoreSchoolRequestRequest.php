@@ -15,7 +15,12 @@ class StoreSchoolRequestRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()?->role === 'pengunjung' && $this->user()->is_active;
+        $user = $this->user();
+        $schoolRequest = $this->route('schoolRequest');
+
+        return $user?->role === 'pengunjung'
+            && $user->is_active
+            && (! $schoolRequest || ((int) $schoolRequest->user_id === (int) $user->id && $schoolRequest->status === 'perlu_revisi'));
     }
 
     /**

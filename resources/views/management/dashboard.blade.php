@@ -12,6 +12,7 @@
         <main class="mx-auto max-w-3xl rounded-xl bg-white p-8 shadow-sm ring-1 ring-slate-200">
             <h1 class="text-2xl font-semibold">Area pengelola</h1>
             <p class="mt-3 text-slate-700">Halo, {{ $user->name }}. Anda masuk sebagai {{ $user->role }}.</p>
+            <p class="mt-5"><a href="{{ route('management.school-requests.index') }}" class="font-medium text-sky-700 underline">Tinjau permintaan sekolah</a></p>
             @if ($user->role === 'admin')
                 <p class="mt-5"><a href="{{ route('management.staff.index') }}" class="font-medium text-sky-700 underline">Kelola akun petugas</a></p>
                 <p class="mt-3"><a href="{{ route('management.tickets.index') }}" class="font-medium text-sky-700 underline">Kelola tiket</a></p>

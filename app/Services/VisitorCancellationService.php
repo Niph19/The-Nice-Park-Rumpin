@@ -30,11 +30,35 @@ class VisitorCancellationService
                 'status' => 'dibatalkan',
                 'note' => 'Pesanan dibatalkan oleh pengunjung.',
             ]);
+
+            if ($order->school_request_id !== null) {
+                $schoolRequest = SchoolRequest::query()
+                    ->whereKey($order->school_request_id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+                abort_unless((int) $schoolRequest->user_id === $userId && $schoolRequest->status === 'disetujui', 409);
+
+                $schoolRequest->update(['status' => 'dibatalkan']);
+                $schoolRequest->logs()->create([
+                    'changed_by' => $userId,
+                    'status' => 'dibatalkan',
+                    'note' => 'Permintaan dibatalkan oleh pemohon.',
+                    'created_at' => now(),
+                ]);
+            }
         });
     }
 
     public function cancelSchoolRequest(SchoolRequest $schoolRequest, int $userId): void
     {
+        $orderId = SchoolRequest::query()->whereKey($schoolRequest->getKey())->firstOrFail()->order()->value('id');
+
+        if ($orderId !== null) {
+            $this->cancelOrder(Order::query()->findOrFail($orderId), $userId);
+
+            return;
+        }
+
         DB::transaction(function () use ($schoolRequest, $userId): void {
             $schoolRequest = SchoolRequest::query()->whereKey($schoolRequest->getKey())->lockForUpdate()->firstOrFail();
             abort_unless((int) $schoolRequest->user_id === $userId, 404);

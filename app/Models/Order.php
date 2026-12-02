@@ -14,6 +14,7 @@ class Order extends Model
         'user_id',
         'product_id',
         'daily_quota_id',
+        'school_request_id',
         'quantity',
         'unit_price',
         'total_amount',
@@ -46,6 +47,11 @@ class Order extends Model
     public function dailyQuota(): BelongsTo
     {
         return $this->belongsTo(DailyQuota::class);
+    }
+
+    public function schoolRequest(): BelongsTo
+    {
+        return $this->belongsTo(SchoolRequest::class);
     }
 
     public function statusLogs(): HasMany

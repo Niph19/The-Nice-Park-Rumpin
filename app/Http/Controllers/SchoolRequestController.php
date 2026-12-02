@@ -33,12 +33,31 @@ class SchoolRequestController extends Controller
         return view('school-requests.create', compact('products', 'selectedProductId'));
     }
 
+    public function edit(Request $request, SchoolRequest $schoolRequest): View
+    {
+        abort_unless((int) $schoolRequest->user_id === (int) $request->user()->id, 404);
+        abort_unless($schoolRequest->status === 'perlu_revisi', 404);
+
+        $products = Product::query()
+            ->where('category', 'paket_sekolah')
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
+        return view('school-requests.create', [
+            'products' => $products,
+            'selectedProductId' => $schoolRequest->product_id,
+            'schoolRequest' => $schoolRequest,
+            'revisionNote' => $schoolRequest->logs()->where('status', 'perlu_revisi')->latest('id')->value('note'),
+        ]);
+    }
+
     public function index(Request $request): View
     {
         return view('school-requests.index', [
             'schoolRequests' => SchoolRequest::query()
                 ->where('user_id', $request->user()->getKey())
-                ->with(['product', 'logs' => fn ($query) => $query->oldest('created_at')])
+                ->with(['product', 'order.latestPayment', 'logs' => fn ($query) => $query->oldest('created_at')])
                 ->latest()
                 ->paginate(10),
         ]);
@@ -79,6 +98,47 @@ class SchoolRequestController extends Controller
         });
 
         return redirect()->route('school-requests.index')->with('status', 'Permintaan paket sekolah berhasil dikirim.');
+    }
+
+    public function update(StoreSchoolRequestRequest $request, SchoolRequest $schoolRequest): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        DB::transaction(function () use ($request, $schoolRequest, $validated): void {
+            $schoolRequest = SchoolRequest::query()->whereKey($schoolRequest->getKey())->lockForUpdate()->firstOrFail();
+            abort_unless(
+                (int) $schoolRequest->user_id === (int) $request->user()->id
+                    && $schoolRequest->status === 'perlu_revisi',
+                409,
+            );
+
+            $product = Product::query()->whereKey($validated['product_id'])->sharedLock()->first();
+            abort_unless($product && $product->is_active && $product->category === 'paket_sekolah', 404);
+
+            if ((int) $validated['participant_count'] < (int) ($product->min_quantity ?? 1)) {
+                throw ValidationException::withMessages([
+                    'participant_count' => 'Jumlah peserta berada di bawah batas minimum paket sekolah.',
+                ]);
+            }
+
+            $schoolRequest->update([
+                'product_id' => $product->getKey(),
+                'school_name' => $validated['school_name'],
+                'pic_name' => $validated['pic_name'],
+                'contact_phone' => $validated['contact_phone'],
+                'visit_date' => $validated['visit_date'],
+                'participant_count' => $validated['participant_count'],
+                'status' => 'diajukan',
+            ]);
+            $schoolRequest->logs()->create([
+                'changed_by' => $request->user()->getKey(),
+                'status' => 'diajukan',
+                'note' => 'Permintaan diperbarui dan dikirim ulang oleh pemohon.',
+                'created_at' => now(),
+            ]);
+        });
+
+        return redirect()->route('school-requests.index')->with('status', 'Permintaan berhasil diperbarui dan dikirim ulang.');
     }
 
     public function cancel(Request $request, SchoolRequest $schoolRequest, VisitorCancellationService $cancellations): RedirectResponse
