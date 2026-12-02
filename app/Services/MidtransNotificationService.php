@@ -6,6 +6,7 @@ use App\Models\ETicket;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\PaymentWebhookLog;
+use App\Models\SchoolRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -123,6 +124,13 @@ class MidtransNotificationService
                 return false;
             }
 
+            if ($status === 'berhasil'
+                && $order->status === 'menunggu_pembayaran'
+                && $order->expires_at?->isPast()
+                && $this->transactionPaidAt($data)->gt($order->expires_at)) {
+                $this->expireOrder($order, $payment);
+            }
+
             $payment->forceFill([
                 'payment_method' => $this->stringValue($data['payment_type'] ?? null) ?? $payment->payment_method,
                 'status' => $status,
@@ -151,11 +159,13 @@ class MidtransNotificationService
                     ],
                 );
             } elseif ($status === 'kedaluwarsa') {
-                $this->expireOrder($order, $payment);
+                if ($order->school_request_id === null || $order->expires_at?->isPast()) {
+                    $this->expireOrder($order, $payment);
+                }
             } elseif ($status === 'pending' && $order->status === 'menunggu_pembayaran') {
                 $expiry = $this->stringValue($data['expiry_time'] ?? null);
 
-                if ($expiry !== null) {
+                if ($expiry !== null && $order->school_request_id === null) {
                     $order->update(['expires_at' => Carbon::parse($expiry, 'Asia/Jakarta')->utc()]);
                 }
             } elseif ($status !== 'berhasil' && $order->status === 'menunggu_pembayaran' && $order->expires_at?->isPast()) {
@@ -196,9 +206,38 @@ class MidtransNotificationService
         });
     }
 
-    private function expireOrder(Order $order, Payment $payment): void
+    public function expireDueSchoolOrderWithoutPayment(Order $candidate): bool
     {
-        if ($order->status !== 'menunggu_pembayaran' || $payment->status === 'berhasil') {
+        return DB::transaction(function () use ($candidate): bool {
+            $order = Order::query()->whereKey($candidate->getKey())->lockForUpdate()->first();
+
+            if (! $order
+                || $order->school_request_id === null
+                || $order->status !== 'menunggu_pembayaran'
+                || ! $order->expires_at
+                || $order->expires_at->isFuture()
+                || $order->payments()->exists()) {
+                return false;
+            }
+
+            $schoolRequest = SchoolRequest::query()
+                ->whereKey($order->school_request_id)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $schoolRequest || $schoolRequest->status !== 'disetujui') {
+                return false;
+            }
+
+            $this->expireOrder($order, null);
+
+            return true;
+        });
+    }
+
+    private function expireOrder(Order $order, ?Payment $payment): void
+    {
+        if ($order->status !== 'menunggu_pembayaran' || $payment?->status === 'berhasil') {
             return;
         }
 
@@ -218,6 +257,23 @@ class MidtransNotificationService
             'status' => 'kedaluwarsa',
             'note' => 'Batas waktu pembayaran terlewati; kuota dikembalikan.',
         ]);
+
+        if ($order->school_request_id !== null) {
+            $schoolRequest = SchoolRequest::query()
+                ->whereKey($order->school_request_id)
+                ->lockForUpdate()
+                ->first();
+
+            if ($schoolRequest?->status === 'disetujui') {
+                $schoolRequest->update(['status' => 'kedaluwarsa']);
+                $schoolRequest->logs()->create([
+                    'changed_by' => null,
+                    'status' => 'kedaluwarsa',
+                    'note' => 'Batas waktu 24 jam sejak persetujuan terlewati.',
+                    'created_at' => now(),
+                ]);
+            }
+        }
     }
 
     private function logNotification(string $orderId, bool $signatureValid, array $payload): void

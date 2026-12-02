@@ -129,10 +129,13 @@ class GeneralTicketOrderController extends Controller
             'order' => $order->load([
                 'product',
                 'dailyQuota',
+                'schoolRequest',
                 'latestPayment',
                 'statusLogs' => fn ($query) => $query->oldest('created_at'),
                 'eTicket',
             ]),
+            'canContinueToPayment' => $order->school_request_id === null
+                || $order->schoolRequest?->status === 'disetujui',
         ]);
     }
 

@@ -96,7 +96,7 @@ it('marks a provider-confirmed settlement paid and keeps its quota reservation',
     mockExpiryStatus(expiryProviderStatus($payment, [
         'transaction_status' => 'settlement',
         'status_code' => '200',
-        'settlement_time' => now()->toDateTimeString(),
+        'settlement_time' => now()->subMinutes(2)->toDateTimeString(),
     ]));
 
     $this->artisan('orders:expire-unpaid')->assertExitCode(0);
@@ -112,7 +112,7 @@ it('rechecks a previously failed attempt before releasing quota', function () {
     mockExpiryStatus(expiryProviderStatus($payment, [
         'transaction_status' => 'settlement',
         'status_code' => '200',
-        'settlement_time' => now()->toDateTimeString(),
+        'settlement_time' => now()->subMinutes(2)->toDateTimeString(),
     ]));
 
     $this->artisan('orders:expire-unpaid')->assertExitCode(0);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\SchoolRequest;
 use App\Services\MidtransNotificationService;
 use App\Services\MidtransSnapService;
 use Illuminate\Http\RedirectResponse;
@@ -34,6 +35,20 @@ class PaymentController extends Controller
             abort_unless($order->status === 'menunggu_pembayaran', 409);
             abort_if($order->expires_at?->isPast(), 409);
 
+            if ($order->school_request_id !== null) {
+                $schoolRequest = SchoolRequest::query()
+                    ->whereKey($order->school_request_id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                abort_unless(
+                    (int) $schoolRequest->user_id === (int) $request->user()->id
+                        && $schoolRequest->status === 'disetujui'
+                        && $order->expires_at !== null,
+                    409,
+                );
+            }
+
             $existingPayment = $order->payments()->where('status', 'pending')->latest('id')->first();
 
             if ($existingPayment) {
@@ -49,22 +64,35 @@ class PaymentController extends Controller
             }
 
             $midtransOrderId = 'TNP-PAY-'.Str::upper((string) Str::ulid());
-            $pageExpiresAt = now()->addHours(24);
+            $isSchoolOrder = $order->school_request_id !== null;
+            $pageExpiresAt = $isSchoolOrder ? $order->expires_at : now()->addHours(24);
+            $pageExpiry = $isSchoolOrder
+                ? [
+                    'duration' => max(5, (int) ceil(($pageExpiresAt->timestamp - now()->timestamp) / 60)),
+                    'unit' => 'minutes',
+                ]
+                : ['duration' => 24, 'unit' => 'hours'];
+            $transaction = [
+                'transaction_details' => [
+                    'order_id' => $midtransOrderId,
+                    'gross_amount' => (int) $amount,
+                ],
+                'page_expiry' => $pageExpiry,
+                'callbacks' => [
+                    'finish' => route('orders.payments.finish', $order),
+                ],
+            ];
+
+            if ($isSchoolOrder) {
+                $transaction['expiry'] = [
+                    'start_time' => $order->created_at->timezone('Asia/Jakarta')->format('Y-m-d H:i:s O'),
+                    'duration' => 24,
+                    'unit' => 'hours',
+                ];
+            }
 
             try {
-                $transaction = $snap->createTransaction([
-                    'transaction_details' => [
-                        'order_id' => $midtransOrderId,
-                        'gross_amount' => (int) $amount,
-                    ],
-                    'page_expiry' => [
-                        'duration' => 24,
-                        'unit' => 'hours',
-                    ],
-                    'callbacks' => [
-                        'finish' => route('orders.payments.finish', $order),
-                    ],
-                ]);
+                $transaction = $snap->createTransaction($transaction);
             } catch (Throwable $exception) {
                 Log::warning('Midtrans Snap token creation failed.', [
                     'order_id' => $order->getKey(),

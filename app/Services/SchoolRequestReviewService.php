@@ -73,6 +73,7 @@ class SchoolRequestReviewService
         $visitDate = $schoolRequest->visit_date->toDateString();
         $quota = $quotas->reserve($visitDate, $quantity);
         $unitPrice = $prices->unitPrice($product, $visitDate);
+        $approvedAt = now();
         $order = Order::query()->create([
             'booking_code' => 'TNP-'.Str::upper((string) Str::ulid()),
             'user_id' => $schoolRequest->user_id,
@@ -83,6 +84,9 @@ class SchoolRequestReviewService
             'unit_price' => $unitPrice,
             'total_amount' => $prices->total($unitPrice, $quantity),
             'status' => 'menunggu_pembayaran',
+            'expires_at' => $approvedAt->copy()->addHours(24),
+            'created_at' => $approvedAt,
+            'updated_at' => $approvedAt,
         ]);
         $order->statusLogs()->create(['status' => $order->status]);
 

@@ -40,8 +40,8 @@
             <dl class="mt-6 divide-y divide-slate-200 rounded-xl border border-slate-200 px-4">
                 <div class="flex flex-wrap justify-between gap-2 py-3"><dt data-id="Produk" data-en="Product">Produk</dt><dd class="font-medium">{{ $order->product->name }}</dd></div>
                 <div class="flex flex-wrap justify-between gap-2 py-3"><dt data-id="Tanggal kunjungan" data-en="Visit date">Tanggal kunjungan</dt><dd class="font-medium">{{ $order->dailyQuota->visit_date->format('d/m/Y') }}</dd></div>
-                <div class="flex flex-wrap justify-between gap-2 py-3"><dt data-id="{{ $order->product->category === 'paket_rombongan' ? 'Jumlah peserta' : 'Jumlah tiket' }}" data-en="{{ $order->product->category === 'paket_rombongan' ? 'Participants' : 'Ticket quantity' }}">{{ $order->product->category === 'paket_rombongan' ? 'Jumlah peserta' : 'Jumlah tiket' }}</dt><dd class="font-medium">{{ $order->quantity }}</dd></div>
-                <div class="flex flex-wrap justify-between gap-2 py-3"><dt data-id="{{ $order->product->category === 'paket_rombongan' ? 'Harga per peserta' : 'Harga per tiket' }}" data-en="{{ $order->product->category === 'paket_rombongan' ? 'Price per participant' : 'Price per ticket' }}">{{ $order->product->category === 'paket_rombongan' ? 'Harga per peserta' : 'Harga per tiket' }}</dt><dd class="font-medium">Rp{{ number_format((float) $order->unit_price, 0, ',', '.') }}</dd></div>
+                <div class="flex flex-wrap justify-between gap-2 py-3"><dt data-id="{{ $order->product->category === 'tiket_umum' ? 'Jumlah tiket' : 'Jumlah peserta' }}" data-en="{{ $order->product->category === 'tiket_umum' ? 'Ticket quantity' : 'Participants' }}">{{ $order->product->category === 'tiket_umum' ? 'Jumlah tiket' : 'Jumlah peserta' }}</dt><dd class="font-medium">{{ $order->quantity }}</dd></div>
+                <div class="flex flex-wrap justify-between gap-2 py-3"><dt data-id="{{ $order->product->category === 'tiket_umum' ? 'Harga per tiket' : 'Harga per peserta' }}" data-en="{{ $order->product->category === 'tiket_umum' ? 'Price per ticket' : 'Price per participant' }}">{{ $order->product->category === 'tiket_umum' ? 'Harga per tiket' : 'Harga per peserta' }}</dt><dd class="font-medium">Rp{{ number_format((float) $order->unit_price, 0, ',', '.') }}</dd></div>
                 <div class="flex flex-wrap justify-between gap-2 py-3"><dt data-id="Perhitungan" data-en="Calculation">Perhitungan</dt><dd class="font-medium">{{ $order->quantity }} × Rp{{ number_format((float) $order->unit_price, 0, ',', '.') }}</dd></div>
                 <div class="flex flex-wrap justify-between gap-2 py-3 text-lg font-semibold"><dt data-id="Total" data-en="Total">Total</dt><dd>Rp{{ number_format((float) $order->total_amount, 0, ',', '.') }}</dd></div>
                 <div class="flex flex-wrap justify-between gap-2 py-3"><dt data-id="Status pesanan" data-en="Order status">Status pesanan</dt><dd class="font-semibold" data-id="{{ $orderStatusId }}" data-en="{{ $orderStatusEn }}">{{ $orderStatusId }}</dd></div>
@@ -65,7 +65,7 @@
                     @endforeach
                 </ol>
             </section>
-            @if ($order->status === 'menunggu_pembayaran' && ! $order->expires_at?->isPast())
+            @if ($order->status === 'menunggu_pembayaran' && ! $order->expires_at?->isPast() && $canContinueToPayment)
                 @if (session('payment_status_message'))
                     @php($paymentStatusMessage = session('payment_status_message'))
                     <p class="mt-5 rounded-lg bg-amber-50 p-4 text-sm leading-6 text-amber-950" role="status" data-id="{{ $paymentStatusMessage['id'] }}" data-en="{{ $paymentStatusMessage['en'] }}">{{ $paymentStatusMessage['id'] }}</p>

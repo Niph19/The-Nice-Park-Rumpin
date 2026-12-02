@@ -453,6 +453,7 @@ it('approves a school request with its order and quota reservation in one operat
     $order = Order::query()->sole();
     expect($order->school_request_id)->toBe($requestId)
         ->and($order->status)->toBe('menunggu_pembayaran')
+        ->and($order->expires_at->timestamp)->toBe($order->created_at->copy()->addHours(24)->timestamp)
         ->and((int) $order->quantity)->toBe(30)
         ->and((float) $order->unit_price)->toBe(20000.0)
         ->and((float) $order->total_amount)->toBe(600000.0);

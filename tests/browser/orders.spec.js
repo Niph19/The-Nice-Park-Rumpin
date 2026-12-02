@@ -1,7 +1,31 @@
 import { expect, test } from '@playwright/test';
 
-test('visitor creates an order and opens its history and details on mobile', async ({ page }, testInfo) => {
+test('visitor creates an order and opens its history and details on mobile', async ({ page, browser }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    const adminContext = await browser.newContext();
+    const adminPage = await adminContext.newPage();
+    await adminPage.goto('/management/login');
+    await adminPage.getByLabel('Email').fill('test@example.com');
+    await adminPage.getByLabel('Kata sandi').fill('password');
+    await adminPage.getByRole('button', { name: 'Masuk', exact: true }).click();
+    await adminPage.goto('/management/quotas');
+    const orderQuota = adminPage.locator('tbody tr').filter({ hasText: '05/01/2027' });
+    if (await orderQuota.count() === 0) {
+        await adminPage.getByLabel('Tanggal kunjungan').fill('2027-01-05');
+        await adminPage.getByLabel('Kapasitas peserta').fill('100');
+        await adminPage.getByRole('button', { name: 'Simpan tanggal' }).click();
+        await expect(adminPage.getByRole('status')).toContainText('Kuota tanggal berhasil ditambahkan.');
+    } else {
+        await orderQuota.locator('input[name="quota"]').fill('100000');
+        const isClosed = orderQuota.locator('input[type="checkbox"][name="is_closed"]');
+        if (await isClosed.isChecked()) {
+            await isClosed.uncheck();
+        }
+        await orderQuota.getByRole('button', { name: 'Simpan perubahan' }).click();
+        await expect(adminPage.getByRole('status')).toContainText('Kuota tanggal berhasil diperbarui.');
+    }
+    await adminContext.close();
+
     await page.goto('/login');
     await page.getByLabel('Email').fill('pengunjung2@example.test');
     await page.getByLabel('Kata sandi').fill('password');
@@ -29,7 +53,7 @@ test('visitor creates an order and opens its history and details on mobile', asy
     await expect(page.getByText(bookingCode ?? '', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Ganti bahasa ke English' }).click();
     await expect(page.getByRole('heading', { name: 'Order history' })).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'Order history pages' })).toBeVisible();
+    await expect(page.locator('article').filter({ hasText: bookingCode ?? '' }).getByRole('link', { name: 'View order details' })).toBeVisible();
     await page.getByRole('button', { name: 'Switch to Bahasa Indonesia' }).click();
     await expect(page.getByRole('heading', { name: 'Riwayat pesanan' })).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath('order-history-mobile.png'), fullPage: true });

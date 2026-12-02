@@ -25,7 +25,13 @@ class ExpireUnpaidOrders extends Command
                 foreach ($orders as $order) {
                     $payment = $order->payments()->latest('id')->first();
 
-                    if (! $payment || $payment->status === 'berhasil') {
+                    if (! $payment) {
+                        $notifications->expireDueSchoolOrderWithoutPayment($order);
+
+                        continue;
+                    }
+
+                    if ($payment->status === 'berhasil') {
                         continue;
                     }
 
