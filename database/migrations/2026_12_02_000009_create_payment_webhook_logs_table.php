@@ -17,7 +17,10 @@ return new class extends Migration
             $table->json('payload');
             $table->boolean('signature_valid');
             $table->timestamp('received_at')->useCurrent();
-            $table->unique(['midtrans_transaction_id', 'transaction_status']);
+            $table->unique(
+                ['midtrans_transaction_id', 'transaction_status'],
+                'payment_webhook_logs_tx_status_unique',
+            );
             $table->index('midtrans_order_id');
         });
     }

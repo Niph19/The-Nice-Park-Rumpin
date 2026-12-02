@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DailyQuotaController;
+use App\Http\Controllers\ETicketController;
 use App\Http\Controllers\GeneralTicketOrderController;
 use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\LoginController;
@@ -61,9 +62,13 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'role:pengunjung'])->group(function () {
+    Route::get('/orders', [GeneralTicketOrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/create', [GeneralTicketOrderController::class, 'create'])->name('orders.create');
     Route::post('/orders', [GeneralTicketOrderController::class, 'store'])->name('orders.store');
     Route::get('/orders/{order}', [GeneralTicketOrderController::class, 'show'])->name('orders.show');
+    Route::get('/tickets/{ticket}/download', [ETicketController::class, 'download'])->name('tickets.download');
     Route::post('/orders/{order}/payments', [PaymentController::class, 'store'])->name('orders.payments.store');
+    Route::get('/orders/{order}/payments/finish', [PaymentController::class, 'finish'])->name('orders.payments.finish');
+    Route::post('/orders/{order}/payments/status', [PaymentController::class, 'refreshStatus'])->name('orders.payments.status');
     Route::get('/payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
 });

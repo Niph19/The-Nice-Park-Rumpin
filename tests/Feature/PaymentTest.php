@@ -3,6 +3,7 @@
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
+use App\Services\MidtransNotificationService;
 use App\Services\MidtransSnapService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -59,7 +60,8 @@ it('creates a Snap token from the stored order total and renders the owner check
         ->once()
         ->with(Mockery::on(fn (array $payload): bool => preg_match('/^TNP-PAY-[0-9A-HJKMNP-TV-Z]{26}$/', $payload['transaction_details']['order_id']) === 1
             && $payload['transaction_details']['gross_amount'] === 60000
-            && $payload['page_expiry'] === ['duration' => 24, 'unit' => 'hours']))
+            && $payload['page_expiry'] === ['duration' => 24, 'unit' => 'hours']
+            && $payload['callbacks']['finish'] === route('orders.payments.finish', $order)))
         ->andReturn((object) ['token' => 'sandbox-snap-token']);
     $this->app->instance(MidtransSnapService::class, $snap);
 
@@ -178,4 +180,65 @@ it('rejects an order that is already paid or past its deadline', function () {
     $this->actingAs($owner)->post(route('orders.payments.store', $expiredOrder))->assertConflict();
 
     $this->assertDatabaseCount('payments', 0);
+});
+
+it('checks payment status with Midtrans when the visitor returns from Snap', function () {
+    $owner = User::factory()->create();
+    $order = createPaymentTestOrder($owner);
+    $payment = $order->payments()->create([
+        'midtrans_order_id' => 'TNP-PAY-RETURN',
+        'snap_token' => 'sandbox-snap-token',
+        'gross_amount' => 60000,
+        'status' => 'pending',
+    ]);
+    $verified = (object) ['transaction_status' => 'pending'];
+    $snap = Mockery::mock(MidtransSnapService::class);
+    $snap->shouldReceive('transactionStatus')->once()->with($payment->midtrans_order_id)->andReturn($verified);
+    $notifications = Mockery::mock(MidtransNotificationService::class);
+    $notifications->shouldReceive('applyVerifiedStatus')
+        ->once()
+        ->with(Mockery::on(fn (Payment $candidate): bool => $candidate->is($payment)), $verified)
+        ->andReturnTrue();
+    $this->app->instance(MidtransSnapService::class, $snap);
+    $this->app->instance(MidtransNotificationService::class, $notifications);
+
+    $this->actingAs($owner)->get(route('orders.payments.finish', $order))
+        ->assertRedirect(route('orders.show', $order));
+});
+
+it('checks payment status only for its owning visitor', function () {
+    $owner = User::factory()->create();
+    $otherVisitor = User::factory()->create();
+    $order = createPaymentTestOrder($owner);
+    $order->payments()->create([
+        'midtrans_order_id' => 'TNP-PAY-OWNER',
+        'snap_token' => 'sandbox-snap-token',
+        'gross_amount' => 60000,
+        'status' => 'pending',
+    ]);
+    $snap = Mockery::mock(MidtransSnapService::class);
+    $snap->shouldNotReceive('transactionStatus');
+    $this->app->instance(MidtransSnapService::class, $snap);
+
+    $this->actingAs($otherVisitor)->post(route('orders.payments.status', $order))->assertNotFound();
+});
+
+it('keeps the order pending when the Midtrans status check fails', function () {
+    $owner = User::factory()->create();
+    $order = createPaymentTestOrder($owner);
+    $order->payments()->create([
+        'midtrans_order_id' => 'TNP-PAY-UNAVAILABLE',
+        'snap_token' => 'sandbox-snap-token',
+        'gross_amount' => 60000,
+        'status' => 'pending',
+    ]);
+    $snap = Mockery::mock(MidtransSnapService::class);
+    $snap->shouldReceive('transactionStatus')->once()->andThrow(new RuntimeException('Sandbox unavailable'));
+    $this->app->instance(MidtransSnapService::class, $snap);
+
+    $this->actingAs($owner)->post(route('orders.payments.status', $order))
+        ->assertRedirect(route('orders.show', $order))
+        ->assertSessionHas('payment_status_message.id', 'Pembayaran belum terkonfirmasi. Jika baru membayar, tunggu sebentar lalu periksa lagi.');
+    $this->assertDatabaseHas('payments', ['order_id' => $order->id, 'status' => 'pending']);
+    $this->assertDatabaseHas('orders', ['id' => $order->id, 'status' => 'menunggu_pembayaran']);
 });

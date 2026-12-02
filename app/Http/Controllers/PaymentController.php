@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Payment;
+use App\Services\MidtransNotificationService;
 use App\Services\MidtransSnapService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -60,6 +61,9 @@ class PaymentController extends Controller
                         'duration' => 24,
                         'unit' => 'hours',
                     ],
+                    'callbacks' => [
+                        'finish' => route('orders.payments.finish', $order),
+                    ],
                 ]);
             } catch (Throwable $exception) {
                 Log::warning('Midtrans Snap token creation failed.', [
@@ -93,6 +97,24 @@ class PaymentController extends Controller
         return redirect()->route('payments.show', $payment);
     }
 
+    public function finish(
+        Request $request,
+        Order $order,
+        MidtransSnapService $snap,
+        MidtransNotificationService $notifications,
+    ): RedirectResponse {
+        return $this->refreshOrderPaymentStatus($request, $order, $snap, $notifications);
+    }
+
+    public function refreshStatus(
+        Request $request,
+        Order $order,
+        MidtransSnapService $snap,
+        MidtransNotificationService $notifications,
+    ): RedirectResponse {
+        return $this->refreshOrderPaymentStatus($request, $order, $snap, $notifications);
+    }
+
     public function show(Request $request, Payment $payment): View
     {
         $payment->load(['order.product', 'order.dailyQuota']);
@@ -102,5 +124,62 @@ class PaymentController extends Controller
             'payment' => $payment,
             'clientKey' => config('services.midtrans.client_key'),
         ]);
+    }
+
+    private function refreshOrderPaymentStatus(
+        Request $request,
+        Order $order,
+        MidtransSnapService $snap,
+        MidtransNotificationService $notifications,
+    ): RedirectResponse {
+        abort_unless((int) $order->user_id === (int) $request->user()->id, 404);
+
+        $payment = $order->payments()->latest('id')->first();
+
+        if (! $payment) {
+            return redirect()->route('orders.show', $order)
+                ->with('payment_status_message', [
+                    'id' => 'Belum ada pembayaran yang perlu diperiksa.',
+                    'en' => 'There is no payment to check yet.',
+                ]);
+        }
+
+        try {
+            $verified = $snap->transactionStatus($payment->midtrans_order_id);
+            $notifications->applyVerifiedStatus($payment, $verified);
+        } catch (Throwable $exception) {
+            Log::warning('Midtrans return status verification failed.', [
+                'payment_id' => $payment->getKey(),
+                'exception_type' => $exception::class,
+                'exception_code' => $exception->getCode(),
+            ]);
+        }
+
+        $payment->refresh();
+
+        $message = match ($payment->status) {
+            'berhasil' => [
+                'id' => 'Pembayaran terverifikasi. E-ticket kamu tersedia di detail pesanan.',
+                'en' => 'Payment verified. Your e-ticket is available in the order details.',
+            ],
+            'pending' => [
+                'id' => 'Pembayaran belum terkonfirmasi. Jika baru membayar, tunggu sebentar lalu periksa lagi.',
+                'en' => 'Payment is not confirmed yet. If you just paid, wait a moment and check again.',
+            ],
+            'gagal' => [
+                'id' => 'Midtrans belum mengonfirmasi pembayaran berhasil. Periksa lagi atau lanjutkan pembayaran.',
+                'en' => 'Midtrans has not confirmed a successful payment. Check again or continue payment.',
+            ],
+            'kedaluwarsa' => [
+                'id' => 'Batas waktu pembayaran telah berakhir.',
+                'en' => 'The payment deadline has passed.',
+            ],
+            default => [
+                'id' => 'Status pembayaran belum dapat diverifikasi. Silakan coba lagi nanti.',
+                'en' => 'The payment status could not be verified. Please try again later.',
+            ],
+        };
+
+        return redirect()->route('orders.show', $order)->with('payment_status_message', $message);
     }
 }

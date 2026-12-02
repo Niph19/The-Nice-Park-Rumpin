@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('visitor creates a general ticket order from the calendar and sees its server total', async ({ page }) => {
+test('visitor creates an order and opens its history and details on mobile', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/login');
     await page.getByLabel('Email').fill('pengunjung2@example.test');
@@ -19,8 +19,22 @@ test('visitor creates a general ticket order from the calendar and sees its serv
     await expect(page.locator('#summary-total')).toHaveText(/Rp\s?60\.000/);
     await page.getByRole('button', { name: 'Buat pesanan' }).click();
 
-    await expect(page.getByRole('heading', { name: 'Ringkasan pesanan' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Detail pesanan' })).toBeVisible();
     await expect(page.locator('dd').filter({ hasText: /60\.000/ })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Bayar sekarang' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Lanjutkan pembayaran' })).toBeVisible();
+    const bookingCode = (await page.getByText(/Kode pesanan: TNP-/).textContent())?.replace('Kode pesanan: ', '');
+    expect(bookingCode).toBeTruthy();
+    await page.getByRole('link', { name: 'Kembali ke riwayat pesanan' }).click();
+    await expect(page.getByRole('heading', { name: 'Riwayat pesanan' })).toBeVisible();
+    await expect(page.getByText(bookingCode ?? '', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Ganti bahasa ke English' }).click();
+    await expect(page.getByRole('heading', { name: 'Order history' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Order history pages' })).toBeVisible();
+    await page.getByRole('button', { name: 'Switch to Bahasa Indonesia' }).click();
+    await expect(page.getByRole('heading', { name: 'Riwayat pesanan' })).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath('order-history-mobile.png'), fullPage: true });
+    await page.locator('article').filter({ hasText: bookingCode ?? '' }).getByRole('link', { name: 'Lihat detail pesanan' }).click();
+    await expect(page.getByRole('heading', { name: 'Detail pesanan' })).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath('order-detail-mobile.png'), fullPage: true });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });

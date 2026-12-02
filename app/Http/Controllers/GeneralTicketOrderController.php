@@ -20,6 +20,17 @@ class GeneralTicketOrderController extends Controller
 {
     private const DAILY_ACCOUNT_LIMIT = 10;
 
+    public function index(Request $request): View
+    {
+        $orders = Order::query()
+            ->where('user_id', $request->user()->getKey())
+            ->with(['product', 'dailyQuota', 'latestPayment'])
+            ->latest()
+            ->paginate(10);
+
+        return view('orders.index', ['orders' => $orders]);
+    }
+
     public function create(Request $request, GeneralTicketPriceCalculator $prices): View
     {
         $validated = $request->validate([
@@ -109,7 +120,13 @@ class GeneralTicketOrderController extends Controller
         abort_unless((int) $order->user_id === (int) $request->user()->id, 404);
 
         return view('orders.show', [
-            'order' => $order->load(['product', 'dailyQuota']),
+            'order' => $order->load([
+                'product',
+                'dailyQuota',
+                'latestPayment',
+                'statusLogs' => fn ($query) => $query->oldest('created_at'),
+                'eTicket',
+            ]),
         ]);
     }
 

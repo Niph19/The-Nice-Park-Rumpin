@@ -31,5 +31,7 @@ class MidtransSnapService
         Config::$is3ds = true;
         Config::$curlOptions[CURLOPT_CONNECTTIMEOUT] = 5;
         Config::$curlOptions[CURLOPT_TIMEOUT] = 20;
+        // SDK 2.6.2 requires a non-empty header option when merging custom cURL options.
+        Config::$curlOptions[CURLOPT_HTTPHEADER] = ['Expect:'];
     }
 }

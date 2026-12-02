@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Models\ETicket;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\PaymentWebhookLog;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Throwable;
 
 class MidtransNotificationService
@@ -53,6 +55,7 @@ class MidtransNotificationService
             Log::warning('Midtrans transaction status verification failed.', [
                 'payment_id' => $payment->getKey(),
                 'exception_type' => $exception::class,
+                'exception_code' => $exception->getCode(),
             ]);
 
             return false;
@@ -130,12 +133,23 @@ class MidtransNotificationService
                     : $payment->paid_at,
             ])->save();
 
-            if ($status === 'berhasil' && $order->status === 'menunggu_pembayaran') {
-                $order->update(['status' => 'dibayar']);
-                $order->statusLogs()->create([
-                    'status' => 'dibayar',
-                    'note' => 'Pembayaran Midtrans terverifikasi.',
-                ]);
+            if ($status === 'berhasil' && in_array($order->status, ['menunggu_pembayaran', 'dibayar'], true)) {
+                if ($order->status === 'menunggu_pembayaran') {
+                    $order->update(['status' => 'dibayar']);
+                    $order->statusLogs()->create([
+                        'status' => 'dibayar',
+                        'note' => 'Pembayaran Midtrans terverifikasi.',
+                    ]);
+                }
+
+                ETicket::query()->firstOrCreate(
+                    ['order_id' => $order->getKey()],
+                    [
+                        'qr_token' => Str::random(64),
+                        'status' => 'belum_dipakai',
+                        'issued_at' => now(),
+                    ],
+                );
             } elseif ($status === 'kedaluwarsa') {
                 $this->expireOrder($order, $payment);
             } elseif ($status === 'pending' && $order->status === 'menunggu_pembayaran') {
