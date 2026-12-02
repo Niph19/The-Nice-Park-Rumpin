@@ -10,6 +10,12 @@ use LogicException;
 uses(RefreshDatabase::class);
 
 test('database seeder creates demo accounts and products without duplicates', function () {
+    User::factory()->create([
+        'name' => 'Nama Lama',
+        'email' => 'test@example.com',
+        'role' => 'pengunjung',
+    ]);
+
     $this->seed(DatabaseSeeder::class);
     $this->seed(DatabaseSeeder::class);
 
@@ -24,6 +30,10 @@ test('database seeder creates demo accounts and products without duplicates', fu
         ->and(User::where('role', 'admin')->exists())->toBeTrue()
         ->and(User::where('role', 'petugas')->exists())->toBeTrue()
         ->and(User::where('role', 'pengunjung')->count())->toBe(2)
+        ->and(User::where('email', 'test@example.com')->value('name'))->toBe('Admin')
+        ->and(User::where('email', 'petugas@example.test')->value('name'))->toBe('Petugas')
+        ->and(User::where('email', 'pengunjung@example.test')->value('name'))->toBe('Pengunjung A')
+        ->and(User::where('email', 'pengunjung2@example.test')->value('name'))->toBe('Pengunjung B')
         ->and(Hash::check('password', User::where('email', 'test@example.com')->value('password')))->toBeTrue();
 
     foreach (['tiket_umum', 'paket_rombongan', 'paket_sekolah'] as $category) {

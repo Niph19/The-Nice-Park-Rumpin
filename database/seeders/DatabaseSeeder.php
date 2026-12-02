@@ -23,31 +23,31 @@ class DatabaseSeeder extends Seeder
 
         foreach ([
             [
-                'name' => 'Admin Demo',
+                'name' => 'Admin',
                 'email' => 'test@example.com',
                 'phone' => '081234567890',
                 'role' => 'admin',
             ],
             [
-                'name' => 'Petugas Demo',
+                'name' => 'Petugas',
                 'email' => 'petugas@example.test',
                 'phone' => '081234567891',
                 'role' => 'petugas',
             ],
             [
-                'name' => 'Pengunjung Demo',
+                'name' => 'Pengunjung A',
                 'email' => 'pengunjung@example.test',
                 'phone' => '081234567892',
                 'role' => 'pengunjung',
             ],
             [
-                'name' => 'Pengunjung Kedua',
+                'name' => 'Pengunjung B',
                 'email' => 'pengunjung2@example.test',
                 'phone' => '081234567893',
                 'role' => 'pengunjung',
             ],
         ] as $user) {
-            User::firstOrCreate(
+            User::updateOrCreate(
                 ['email' => $user['email']],
                 [
                     ...$user,

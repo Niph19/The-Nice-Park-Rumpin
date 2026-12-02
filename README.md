@@ -71,7 +71,7 @@ Kredensial berikut hanya untuk lingkungan lokal/testing; semua akun memakai pass
 |---|---|
 | Admin | `test@example.com` |
 | Petugas | `petugas@example.test` |
-| Pengunjung | `pengunjung@example.test` |
-| Pengunjung kedua | `pengunjung2@example.test` |
+| Pengunjung A | `pengunjung@example.test` |
+| Pengunjung B | `pengunjung2@example.test` |
 
 Produk paket rombongan dan sekolah memakai harga contoh sementara, bukan harga resmi. Sesuaikan sebelum digunakan sebagai data bisnis.
