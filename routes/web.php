@@ -11,6 +11,7 @@ use App\Http\Controllers\ManagementETicketController;
 use App\Http\Controllers\ManagementLoginController;
 use App\Http\Controllers\ManagementOrderController;
 use App\Http\Controllers\ManagementPaymentController;
+use App\Http\Controllers\ManagementReportController;
 use App\Http\Controllers\ManagementSchoolRequestController;
 use App\Http\Controllers\MidtransNotificationController;
 use App\Http\Controllers\PaymentController;
@@ -67,6 +68,8 @@ Route::prefix('management')->name('management.')->group(function () {
     Route::post('/payments/{payment}/verify', [ManagementPaymentController::class, 'verify'])->middleware(['auth', 'role:petugas,admin'])->name('payments.verify');
     Route::get('/tickets/validate', [ManagementETicketController::class, 'create'])->middleware(['auth', 'role:petugas,admin'])->name('tickets.validation');
     Route::post('/tickets/validate', [ManagementETicketController::class, 'store'])->middleware(['auth', 'role:petugas,admin'])->name('tickets.validate');
+    Route::get('/reports', [ManagementReportController::class, 'index'])->middleware(['auth', 'role:admin'])->name('reports.index');
+    Route::get('/reports/pdf', [ManagementReportController::class, 'download'])->middleware(['auth', 'role:admin'])->name('reports.pdf');
 });
 
 Route::middleware('auth')->group(function () {

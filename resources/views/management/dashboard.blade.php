@@ -41,6 +41,7 @@
                     <a href="{{ route('management.packages.index') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)] hover:underline underline-offset-4" data-id="Paket" data-en="Packages">Paket</a>
                     <a href="{{ route('management.quotas.index') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)] hover:underline underline-offset-4" data-id="Kuota tanggal" data-en="Daily quotas">Kuota tanggal</a>
                     <a href="{{ route('management.holidays.index') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)] hover:underline underline-offset-4" data-id="Hari libur" data-en="Holidays">Hari libur</a>
+                    <a href="{{ route('management.reports.index') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)] hover:underline underline-offset-4" data-id="Laporan" data-en="Reports">Laporan</a>
                 @endif
                 <button type="button" id="language-toggle" aria-label="Ganti bahasa ke English" aria-pressed="false" class="rounded-md border border-[var(--park-border)] px-2.5 py-1 text-sm font-semibold text-[var(--park-green)] hover:bg-[#eaf2e8] focus:outline-none focus:ring-2 focus:ring-[var(--park-green)]" data-id="ID" data-en="EN">ID</button>
                 <form method="POST" action="{{ route('logout') }}" class="inline">
