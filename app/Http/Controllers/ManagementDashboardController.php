@@ -13,15 +13,56 @@ class ManagementDashboardController extends Controller
     public function __invoke(Request $request): View
     {
         $user = $request->user();
+        $pendingRequestStatuses = ['diajukan', 'ditinjau', 'perlu_revisi'];
 
         if ($user->role !== 'admin') {
+            $todayStart = now()->startOfDay();
+            $todayEnd = now()->endOfDay();
+
+            $todaysOrdersQuery = Order::query()
+                ->whereBetween('created_at', [$todayStart, $todayEnd]);
+
+            $todaysOrdersCount = (clone $todaysOrdersQuery)->count();
+            $todaysOrders = $todaysOrdersQuery
+                ->with(['user', 'product', 'dailyQuota', 'latestPayment'])
+                ->latest()
+                ->limit(5)
+                ->get();
+
+            $pendingSchoolRequestsQuery = SchoolRequest::query()
+                ->whereIn('status', $pendingRequestStatuses);
+
+            $pendingSchoolRequestsCount = (clone $pendingSchoolRequestsQuery)->count();
+            $recentPendingRequests = $pendingSchoolRequestsQuery
+                ->with(['user', 'product'])
+                ->latest()
+                ->limit(5)
+                ->get();
+
+            $pendingPaymentsQuery = Payment::query()
+                ->where('status', 'pending');
+
+            $pendingPaymentsCount = (clone $pendingPaymentsQuery)->count();
+            $recentPendingPayments = $pendingPaymentsQuery
+                ->with(['order.user', 'order.product'])
+                ->latest()
+                ->limit(5)
+                ->get();
+
             return view('management.dashboard', [
                 'user' => $user,
                 'adminMetrics' => null,
+                'petugasMetrics' => [
+                    'todaysOrdersCount' => $todaysOrdersCount,
+                    'pendingSchoolRequestsCount' => $pendingSchoolRequestsCount,
+                    'pendingPaymentsCount' => $pendingPaymentsCount,
+                    'todaysOrders' => $todaysOrders,
+                    'recentPendingRequests' => $recentPendingRequests,
+                    'recentPendingPayments' => $recentPendingPayments,
+                ],
             ]);
         }
 
-        $pendingRequestStatuses = ['diajukan', 'ditinjau', 'perlu_revisi'];
         $paidOrderStatuses = ['dibayar', 'selesai'];
 
         $orderCountsByStatus = Order::query()
@@ -76,6 +117,7 @@ class ManagementDashboardController extends Controller
 
         return view('management.dashboard', [
             'user' => $user,
+            'petugasMetrics' => null,
             'adminMetrics' => [
                 'totalOrders' => $totalOrders,
                 'paidOrdersCount' => $paidOrdersCount,

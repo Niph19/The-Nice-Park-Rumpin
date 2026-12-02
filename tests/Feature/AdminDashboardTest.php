@@ -172,8 +172,8 @@ test('petugas does not receive admin dashboard metrics or admin-only links', fun
         ->get(route('management.dashboard'))
         ->assertSuccessful()
         ->assertViewHas('adminMetrics', null)
-        ->assertSee('Area Pengelola')
-        ->assertSee('Tinjau permintaan sekolah')
+        ->assertSee('Dashboard Petugas')
+        ->assertSee('Permintaan sekolah')
         ->assertDontSee('Pendapatan terverifikasi')
         ->assertDontSee('Pembayaran bermasalah')
         ->assertDontSee(route('management.staff.index'));

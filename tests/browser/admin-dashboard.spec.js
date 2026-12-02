@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('admin dashboard renders summary cards, bilingual toggle, and responsive layout on desktop and mobile', async ({ page, browser }, testInfo) => {
+test('admin and petugas dashboards render summary cards, bilingual toggle, and responsive layout on desktop and mobile', async ({ page, browser }, testInfo) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/management/login');
     await page.getByLabel('Email').fill('test@example.com');
@@ -29,14 +29,32 @@ test('admin dashboard renders summary cards, bilingual toggle, and responsive la
     expect(mobileOverflow).toBe(false);
     await page.screenshot({ path: testInfo.outputPath('admin-dashboard-mobile.png'), fullPage: true });
 
-    const petugasContext = await browser.newContext();
+    const petugasContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const petugasPage = await petugasContext.newPage();
     await petugasPage.goto('/management/login');
     await petugasPage.getByLabel('Email').fill('petugas@example.test');
     await petugasPage.getByLabel('Kata sandi').fill('password');
     await petugasPage.getByRole('button', { name: 'Masuk', exact: true }).click();
 
-    await expect(petugasPage.getByRole('heading', { name: 'Area Pengelola' })).toBeVisible();
+    await expect(petugasPage.getByRole('heading', { name: 'Dashboard Petugas' })).toBeVisible();
+    await expect(petugasPage.getByRole('heading', { name: 'Pesanan hari ini' })).toBeVisible();
+    await expect(petugasPage.getByRole('heading', { name: 'Permintaan sekolah tertunda' })).toBeVisible();
+    await expect(petugasPage.getByRole('heading', { name: 'Pembayaran tertunda terbaru' })).toBeVisible();
     await expect(petugasPage.getByText('Pendapatan terverifikasi')).toHaveCount(0);
+
+    const petugasDesktopOverflow = await petugasPage.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    expect(petugasDesktopOverflow).toBe(false);
+    await petugasPage.screenshot({ path: testInfo.outputPath('petugas-dashboard-desktop.png'), fullPage: true });
+
+    await petugasPage.getByRole('button', { name: 'Ganti bahasa ke English' }).click();
+    await expect(petugasPage.getByRole('heading', { name: 'Petugas Dashboard' })).toBeVisible();
+    await expect(petugasPage.getByRole('heading', { name: "Today's orders" })).toBeVisible();
+    await petugasPage.getByRole('button', { name: 'Switch to Bahasa Indonesia' }).click();
+
+    await petugasPage.setViewportSize({ width: 390, height: 844 });
+    const petugasMobileOverflow = await petugasPage.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    expect(petugasMobileOverflow).toBe(false);
+    await petugasPage.screenshot({ path: testInfo.outputPath('petugas-dashboard-mobile.png'), fullPage: true });
+
     await petugasContext.close();
 });

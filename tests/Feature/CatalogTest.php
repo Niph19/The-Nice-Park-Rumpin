@@ -56,3 +56,28 @@ test('product detail hides inactive products', function () {
 
     $this->get('/catalog/'.$id)->assertNotFound();
 });
+
+test('catalog and product detail include bilingual English attributes for product name, description, and terms', function () {
+    $id = DB::table('products')->insertGetId([
+        'category' => 'paket_rombongan',
+        'name' => 'Paket Rombongan',
+        'description' => 'Paket untuk rombongan umum. Akses seluruh fasilitas mengikuti kebijakan tiket masuk umum.',
+        'terms_and_conditions' => 'Pesan lebih awal.',
+        'price_weekday' => 25000,
+        'price_holiday' => 30000,
+        'min_quantity' => 10,
+        'is_active' => true,
+    ]);
+
+    $this->get('/catalog')
+        ->assertSuccessful()
+        ->assertSee('data-en="Group Package"', false)
+        ->assertSee('data-en="Package for general groups. Access to all facilities follows the general admission policy."', false)
+        ->assertSee('data-en="Book in advance."', false);
+
+    $this->get('/catalog/'.$id)
+        ->assertSuccessful()
+        ->assertSee('data-en="Group Package"', false)
+        ->assertSee('data-en="Package for general groups. Access to all facilities follows the general admission policy."', false)
+        ->assertSee('data-en="Book in advance."', false);
+});

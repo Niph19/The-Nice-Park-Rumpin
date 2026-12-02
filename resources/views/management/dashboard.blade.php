@@ -65,7 +65,7 @@
         <section class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <p class="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--park-green)]" data-id="Area Pengelola" data-en="Management Area">Area Pengelola</p>
-                <h1 class="mt-1.5 text-2xl font-semibold tracking-tight sm:text-3xl" data-id="{{ $user->role === 'admin' ? 'Dashboard Admin' : 'Area Pengelola' }}" data-en="{{ $user->role === 'admin' ? 'Admin Dashboard' : 'Management Area' }}">{{ $user->role === 'admin' ? 'Dashboard Admin' : 'Area Pengelola' }}</h1>
+                <h1 class="mt-1.5 text-2xl font-semibold tracking-tight sm:text-3xl" data-id="{{ $user->role === 'admin' ? 'Dashboard Admin' : 'Dashboard Petugas' }}" data-en="{{ $user->role === 'admin' ? 'Admin Dashboard' : 'Petugas Dashboard' }}">{{ $user->role === 'admin' ? 'Dashboard Admin' : 'Dashboard Petugas' }}</h1>
                 <p class="mt-1.5 text-sm text-slate-600">
                     <span data-id="Halo," data-en="Hello,">Halo,</span>
                     <span class="font-medium text-slate-900">{{ $user->name }}</span>.
@@ -73,13 +73,12 @@
                     <span class="inline-flex items-center rounded-full bg-[#eaf2e8] px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-[var(--park-green)]">{{ $user->role }}</span>.
                 </p>
             </div>
-            @if ($user->role === 'admin')
-                <a href="{{ url()->current() }}" data-dashboard-refresh class="inline-flex items-center rounded-lg border border-[var(--park-green)] bg-white px-4 py-2 text-sm font-semibold text-[var(--park-green)] hover:bg-[#eaf2e8] focus:outline-none focus:ring-2 focus:ring-[var(--park-green)]" data-id="Muat ulang ringkasan" data-en="Refresh summary">Muat ulang ringkasan</a>
-            @endif
+            <a href="{{ url()->current() }}" data-dashboard-refresh class="inline-flex items-center rounded-lg border border-[var(--park-green)] bg-white px-4 py-2 text-sm font-semibold text-[var(--park-green)] hover:bg-[#eaf2e8] focus:outline-none focus:ring-2 focus:ring-[var(--park-green)]" data-id="Muat ulang ringkasan" data-en="Refresh summary">Muat ulang ringkasan</a>
         </section>
 
+        <div id="dashboard-loading-indicator" aria-live="polite" class="mt-4 hidden rounded-xl border border-[var(--park-border)] bg-white px-4 py-3 text-sm text-slate-700" data-id="Memuat ulang ringkasan operasional..." data-en="Refreshing operational summary...">Memuat ulang ringkasan operasional...</div>
+
         @if ($user->role === 'admin' && $adminMetrics !== null)
-            <div id="dashboard-loading-indicator" aria-live="polite" class="mt-4 hidden rounded-xl border border-[var(--park-border)] bg-white px-4 py-3 text-sm text-slate-700" data-id="Memuat ulang ringkasan operasional..." data-en="Refreshing operational summary...">Memuat ulang ringkasan operasional...</div>
 
             <section aria-labelledby="summary-heading" class="mt-7">
                 <h2 id="summary-heading" class="sr-only" data-id="Ringkasan operasional admin" data-en="Admin operational summary">Ringkasan operasional admin</h2>
@@ -252,11 +251,144 @@
                     </div>
                 @endif
             </section>
-        @else
-            <section class="mt-7 rounded-2xl border border-[var(--park-border)] bg-white p-6 shadow-sm">
-                <h2 class="text-lg font-semibold" data-id="Tugas operasional" data-en="Operational tasks">Tugas operasional</h2>
-                <p class="mt-2 text-sm text-slate-600" data-id="Gunakan tautan di bawah untuk meninjau permintaan paket sekolah yang masuk." data-en="Use the link below to review incoming school package requests.">Gunakan tautan di bawah untuk meninjau permintaan paket sekolah yang masuk.</p>
-                <a href="{{ route('management.school-requests.index') }}" class="mt-4 inline-flex font-semibold text-[var(--park-green)] underline underline-offset-4" data-id="Tinjau permintaan sekolah" data-en="Review school requests">Tinjau permintaan sekolah</a>
+        @elseif ($petugasMetrics !== null)
+            <section aria-labelledby="petugas-summary-heading" class="mt-7">
+                <h2 id="petugas-summary-heading" class="sr-only" data-id="Ringkasan operasional petugas" data-en="Petugas operational summary">Ringkasan operasional petugas</h2>
+                <div class="grid gap-4 sm:grid-cols-3">
+                    <article class="rounded-2xl border border-[var(--park-border)] bg-white p-5 shadow-sm">
+                        <p class="text-sm font-medium text-slate-600" data-id="Pesanan hari ini" data-en="Today's orders">Pesanan hari ini</p>
+                        <p class="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{{ number_format($petugasMetrics['todaysOrdersCount'], 0, ',', '.') }}</p>
+                        <p class="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-600" data-id="Pesanan masuk pada tanggal hari ini." data-en="Orders created today.">Pesanan masuk pada tanggal hari ini.</p>
+                    </article>
+
+                    <article class="rounded-2xl border border-[var(--park-border)] bg-white p-5 shadow-sm">
+                        <p class="text-sm font-medium text-slate-600" data-id="Permintaan sekolah tertunda" data-en="Pending school requests">Permintaan sekolah tertunda</p>
+                        <p class="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{{ $petugasMetrics['pendingSchoolRequestsCount'] }}</p>
+                        <div class="mt-4 border-t border-slate-100 pt-3 text-xs">
+                            <p class="text-slate-600" data-id="Status: diajukan, ditinjau, perlu revisi." data-en="Statuses: submitted, under review, revision requested.">Status: diajukan, ditinjau, perlu revisi.</p>
+                            <a href="{{ route('management.school-requests.index') }}" class="mt-1.5 inline-flex font-semibold text-[var(--park-green)] underline underline-offset-4" data-id="Tinjau permintaan" data-en="Review requests">Tinjau permintaan</a>
+                        </div>
+                    </article>
+
+                    <article class="rounded-2xl border border-[var(--park-border)] bg-white p-5 shadow-sm">
+                        <p class="text-sm font-medium text-slate-600" data-id="Pembayaran tertunda" data-en="Pending payments">Pembayaran tertunda</p>
+                        <p class="mt-2 text-3xl font-semibold tracking-tight {{ $petugasMetrics['pendingPaymentsCount'] > 0 ? 'text-amber-700' : 'text-slate-900' }}">{{ $petugasMetrics['pendingPaymentsCount'] }}</p>
+                        <p class="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-600" data-id="Transaksi pembayaran yang masih berstatus pending." data-en="Payment attempts currently in pending status.">Transaksi pembayaran yang masih berstatus pending.</p>
+                    </article>
+                </div>
+            </section>
+
+            <div class="mt-8 grid gap-6 lg:grid-cols-2">
+                <section aria-labelledby="petugas-pending-requests-heading" class="rounded-2xl border border-[var(--park-border)] bg-white p-5 shadow-sm sm:p-6">
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 id="petugas-pending-requests-heading" class="text-lg font-semibold" data-id="Permintaan sekolah tertunda" data-en="Pending school requests">Permintaan sekolah tertunda</h2>
+                        <a href="{{ route('management.school-requests.index') }}" class="text-sm font-semibold text-[var(--park-green)] underline underline-offset-4" data-id="Lihat semua" data-en="View all">Lihat semua</a>
+                    </div>
+
+                    @if ($petugasMetrics['recentPendingRequests']->isEmpty())
+                        <div class="mt-4 rounded-xl border border-dashed border-[var(--park-border)] bg-[#faf9f5] p-5 text-center">
+                            <p class="text-sm font-medium text-slate-700" data-id="Tidak ada permintaan sekolah yang menunggu tindakan." data-en="No school requests awaiting action.">Tidak ada permintaan sekolah yang menunggu tindakan.</p>
+                        </div>
+                    @else
+                        <ul class="mt-4 divide-y divide-slate-100">
+                            @foreach ($petugasMetrics['recentPendingRequests'] as $schoolRequest)
+                                @php
+                                    [$reqStatusId, $reqStatusEn] = match ($schoolRequest->status) {
+                                        'diajukan' => ['Diajukan', 'Submitted'],
+                                        'ditinjau' => ['Ditinjau', 'Under review'],
+                                        'perlu_revisi' => ['Perlu revisi', 'Revision requested'],
+                                        default => [$schoolRequest->status, $schoolRequest->status],
+                                    };
+                                @endphp
+                                <li class="flex flex-wrap items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0">
+                                    <div class="min-w-0">
+                                        <p class="truncate font-semibold text-slate-900">{{ $schoolRequest->school_name }}</p>
+                                        <p class="mt-0.5 text-xs text-slate-600">
+                                            {{ $schoolRequest->product->name }} · {{ $schoolRequest->visit_date->format('d/m/Y') }} · {{ $schoolRequest->participant_count }} <span data-id="peserta" data-en="participants">peserta</span>
+                                        </p>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <span class="rounded-full bg-[#eaf2e8] px-2.5 py-1 text-xs font-semibold text-[var(--park-green)]" data-id="{{ $reqStatusId }}" data-en="{{ $reqStatusEn }}">{{ $reqStatusId }}</span>
+                                        <a href="{{ route('management.school-requests.show', $schoolRequest) }}" class="text-xs font-semibold text-[var(--park-green)] underline underline-offset-4" data-id="Tinjau" data-en="Review">Tinjau</a>
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </section>
+
+                <section aria-labelledby="petugas-pending-payments-heading" class="rounded-2xl border border-[var(--park-border)] bg-white p-5 shadow-sm sm:p-6">
+                    <h2 id="petugas-pending-payments-heading" class="text-lg font-semibold" data-id="Pembayaran tertunda terbaru" data-en="Recent pending payments">Pembayaran tertunda terbaru</h2>
+
+                    @if ($petugasMetrics['recentPendingPayments']->isEmpty())
+                        <div class="mt-4 rounded-xl border border-dashed border-[var(--park-border)] bg-[#faf9f5] p-5 text-center">
+                            <p class="text-sm font-medium text-slate-700" data-id="Tidak ada pembayaran tertunda saat ini." data-en="No pending payments at the moment.">Tidak ada pembayaran tertunda saat ini.</p>
+                        </div>
+                    @else
+                        <ul class="mt-4 divide-y divide-slate-100">
+                            @foreach ($petugasMetrics['recentPendingPayments'] as $payment)
+                                <li class="flex flex-wrap items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0">
+                                    <div class="min-w-0">
+                                        <p class="font-mono text-sm font-semibold text-slate-900">{{ $payment->order->booking_code }}</p>
+                                        <p class="mt-0.5 truncate text-xs text-slate-600">
+                                            {{ $payment->order->user->name }} · {{ $payment->order->product->name }} · Rp{{ number_format((float) $payment->gross_amount, 0, ',', '.') }}
+                                        </p>
+                                    </div>
+                                    <span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200" data-id="Menunggu" data-en="Pending">Menunggu</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </section>
+            </div>
+
+            <section aria-labelledby="petugas-todays-orders-heading" class="mt-6 rounded-2xl border border-[var(--park-border)] bg-white p-5 shadow-sm sm:p-6">
+                <h2 id="petugas-todays-orders-heading" class="text-lg font-semibold" data-id="Pesanan hari ini" data-en="Today's orders">Pesanan hari ini</h2>
+
+                @if ($petugasMetrics['todaysOrders']->isEmpty())
+                    <div class="mt-4 rounded-xl border border-dashed border-[var(--park-border)] bg-[#faf9f5] p-5 text-center">
+                        <p class="text-sm font-medium text-slate-700" data-id="Belum ada pesanan yang masuk hari ini." data-en="No orders received today.">Belum ada pesanan yang masuk hari ini.</p>
+                    </div>
+                @else
+                    <div class="mt-4 overflow-x-auto">
+                        <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                            <thead>
+                                <tr class="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                                    <th scope="col" class="py-2.5 pr-4" data-id="Kode booking" data-en="Booking code">Kode booking</th>
+                                    <th scope="col" class="py-2.5 pr-4" data-id="Pemesan" data-en="Customer">Pemesan</th>
+                                    <th scope="col" class="py-2.5 pr-4" data-id="Produk" data-en="Product">Produk</th>
+                                    <th scope="col" class="py-2.5 pr-4" data-id="Tanggal kunjungan" data-en="Visit date">Tanggal kunjungan</th>
+                                    <th scope="col" class="py-2.5 pr-4" data-id="Total" data-en="Total">Total</th>
+                                    <th scope="col" class="py-2.5" data-id="Status" data-en="Status">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                @foreach ($petugasMetrics['todaysOrders'] as $order)
+                                    @php
+                                        [$orderStatusId, $orderStatusEn] = match ($order->status) {
+                                            'menunggu_pembayaran' => ['Menunggu pembayaran', 'Awaiting payment'],
+                                            'dibayar' => ['Dibayar', 'Paid'],
+                                            'selesai' => ['Selesai', 'Completed'],
+                                            'dibatalkan' => ['Dibatalkan', 'Cancelled'],
+                                            'kedaluwarsa' => ['Kedaluwarsa', 'Expired'],
+                                            default => [$order->status, $order->status],
+                                        };
+                                    @endphp
+                                    <tr>
+                                        <td class="whitespace-nowrap py-3 pr-4 font-mono text-xs font-semibold text-slate-900">{{ $order->booking_code }}</td>
+                                        <td class="py-3 pr-4 text-slate-800">{{ $order->user->name }}</td>
+                                        <td class="py-3 pr-4 text-slate-700">{{ $order->product->name }}</td>
+                                        <td class="whitespace-nowrap py-3 pr-4 text-slate-700">{{ $order->dailyQuota->visit_date->format('d/m/Y') }}</td>
+                                        <td class="whitespace-nowrap py-3 pr-4 font-medium text-slate-900">Rp{{ number_format((float) $order->total_amount, 0, ',', '.') }}</td>
+                                        <td class="whitespace-nowrap py-3">
+                                            <span class="rounded-full bg-[#eaf2e8] px-2.5 py-1 text-xs font-semibold text-[var(--park-green)]" data-id="{{ $orderStatusId }}" data-en="{{ $orderStatusEn }}">{{ $orderStatusId }}</span>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
             </section>
         @endif
     </main>
