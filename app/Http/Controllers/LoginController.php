@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -65,13 +66,20 @@ class LoginController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::attempt([...$credentials, 'role' => 'pengunjung'])) {
+        if (! Auth::attempt([
+            ...$credentials,
+            static fn (Builder $query) => $query->whereIn('role', ['pengunjung', 'petugas', 'admin'])->where('is_active', true),
+        ])) {
             return back()->withErrors(['email' => 'Email atau password tidak cocok.'])->onlyInput('email');
         }
 
         $request->session()->regenerate();
 
-        return redirect()->intended('/');
+        $destination = in_array($request->user()->role, ['petugas', 'admin'], true)
+            ? route('management.dashboard')
+            : '/';
+
+        return redirect()->intended($destination);
     }
 
     public function destroy(Request $request): RedirectResponse

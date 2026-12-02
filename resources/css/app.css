@@ -3,7 +3,33 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+:root {
+    --park-green: #356b45;
+    --park-leaf: #78a66a;
+    --park-accent: #a5c98a;
+    --park-sky: #75b9e7;
+    --park-earth: #8b5e3c;
+    --park-paper: #f7f5ed;
+    --park-ink: #1f2a1f;
+    --park-muted: #59645b;
+    --park-border: #dde4da;
+}
+
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-park-green: var(--park-green);
+    --color-park-leaf: var(--park-leaf);
+    --color-park-paper: var(--park-paper);
+    --color-park-ink: var(--park-ink);
+}
+
+body {
+    color: var(--park-ink);
+    font-family: var(--font-sans);
+}
+
+::selection {
+    color: #fff;
+    background: var(--park-green);
 }

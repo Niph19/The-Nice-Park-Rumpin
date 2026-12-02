@@ -18,7 +18,7 @@ test('only admins can access daily quota management', function (string $role) {
 })->with('non-admin quota roles');
 
 test('a guest is redirected from daily quota management', function () {
-    $this->get('/management/quotas')->assertRedirect('/management/login');
+    $this->get('/management/quotas')->assertRedirect('/login');
 });
 
 test('an admin can configure one daily quota for a date', function () {

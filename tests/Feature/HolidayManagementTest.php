@@ -15,7 +15,7 @@ test('only admins can manage national holidays', function (string $role) {
 })->with('non-admin holiday roles');
 
 test('a guest is redirected from national holiday management', function () {
-    $this->get('/management/holidays')->assertRedirect('/management/login');
+    $this->get('/management/holidays')->assertRedirect('/login');
 });
 
 test('an admin can add a national holiday', function () {

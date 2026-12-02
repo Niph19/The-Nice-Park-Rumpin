@@ -9,7 +9,6 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ManagementContentController;
 use App\Http\Controllers\ManagementDashboardController;
 use App\Http\Controllers\ManagementETicketController;
-use App\Http\Controllers\ManagementLoginController;
 use App\Http\Controllers\ManagementOrderController;
 use App\Http\Controllers\ManagementPaymentController;
 use App\Http\Controllers\ManagementReportController;
@@ -36,14 +35,13 @@ Route::get('/register', [RegistrationController::class, 'create'])->name('regist
 Route::post('/register', [RegistrationController::class, 'store'])->name('register.store');
 Route::get('/login', [LoginController::class, 'create'])->name('login');
 Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:login')->name('login.store');
+Route::redirect('/management/login', '/login')->name('management.login');
 Route::get('/forgot-password', [LoginController::class, 'requestPasswordReset'])->name('password.request');
 Route::post('/forgot-password', [LoginController::class, 'sendPasswordResetLink'])->middleware('throttle:login')->name('password.email');
 Route::get('/reset-password/{token}', [LoginController::class, 'resetPassword'])->name('password.reset');
 Route::post('/reset-password', [LoginController::class, 'updatePassword'])->middleware('throttle:login')->name('password.update');
 
 Route::prefix('management')->name('management.')->group(function () {
-    Route::get('/login', [ManagementLoginController::class, 'create'])->name('login');
-    Route::post('/login', [ManagementLoginController::class, 'store'])->middleware('throttle:login')->name('login.store');
     Route::get('/', ManagementDashboardController::class)->middleware(['auth', 'role:petugas,admin'])->name('dashboard');
     Route::resource('staff', StaffAccountController::class)->except(['show', 'destroy'])->middleware(['auth', 'role:admin']);
     Route::resource('tickets', TicketController::class)->except(['show'])->middleware(['auth', 'role:admin']);

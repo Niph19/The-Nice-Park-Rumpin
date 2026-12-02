@@ -199,6 +199,6 @@ test('management order detail shows stored snapshot, payments, status timeline, 
 test('visitors and guests cannot access management order monitoring', function () {
     $visitor = User::factory()->create(['role' => 'pengunjung']);
 
-    $this->get(route('management.orders.index'))->assertRedirect('/management/login');
+    $this->get(route('management.orders.index'))->assertRedirect('/login');
     $this->actingAs($visitor)->get(route('management.orders.index'))->assertForbidden();
 });

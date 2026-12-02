@@ -1,7 +1,11 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 
 uses(RefreshDatabase::class);
 
@@ -11,12 +15,12 @@ test('a visitor can open the login form', function () {
 });
 
 test('a visitor can request and use a password reset link', function () {
-    \Illuminate\Support\Facades\Notification::fake();
+    Notification::fake();
     $user = User::factory()->create(['email' => 'dewi@example.test', 'role' => 'pengunjung']);
 
     $this->post('/forgot-password', ['email' => $user->email])->assertSessionHas('status');
-    \Illuminate\Support\Facades\Notification::assertSentTo($user, \Illuminate\Auth\Notifications\ResetPassword::class);
-    $token = \Illuminate\Support\Facades\Notification::sent($user, \Illuminate\Auth\Notifications\ResetPassword::class)->first()->token;
+    Notification::assertSentTo($user, ResetPassword::class);
+    $token = Notification::sent($user, ResetPassword::class)->first()->token;
 
     $this->post('/reset-password', [
         'token' => $token,
@@ -25,17 +29,17 @@ test('a visitor can request and use a password reset link', function () {
         'password_confirmation' => 'new-password',
     ])->assertRedirect('/login');
 
-    expect(\Illuminate\Support\Facades\Hash::check('new-password', $user->fresh()->password))->toBeTrue();
+    expect(Hash::check('new-password', $user->fresh()->password))->toBeTrue();
     $this->post('/login', ['email' => $user->email, 'password' => 'new-password'])->assertRedirect('/');
 });
 
 test('password reset does not reveal or reset staff accounts', function () {
-    \Illuminate\Support\Facades\Notification::fake();
+    Notification::fake();
     $staff = User::factory()->create(['email' => 'staff@example.test', 'role' => 'admin']);
 
     $this->post('/forgot-password', ['email' => $staff->email])->assertSessionHas('error');
-    \Illuminate\Support\Facades\Notification::assertNothingSent();
-    expect(\Illuminate\Support\Facades\DB::table('password_reset_tokens')->where('email', $staff->email)->exists())->toBeFalse();
+    Notification::assertNothingSent();
+    expect(DB::table('password_reset_tokens')->where('email', $staff->email)->exists())->toBeFalse();
 });
 
 test('a visitor can log in with valid credentials', function () {
@@ -72,12 +76,9 @@ test('invalid credentials show a generic login error', function () {
     $this->assertGuest();
 });
 
-dataset('non-visitor login roles', [
-    'petugas' => ['petugas'],
-    'admin' => ['admin'],
-]);
+dataset('management login roles', ['petugas', 'admin']);
 
-test('staff accounts cannot use visitor login', function (string $role) {
+test('staff accounts can log in through the shared login form', function (string $role) {
     $user = User::factory()->create([
         'email' => 'staff@example.test',
         'password' => 'staff-password',
@@ -87,10 +88,10 @@ test('staff accounts cannot use visitor login', function (string $role) {
     $this->from('/login')->post('/login', [
         'email' => $user->email,
         'password' => 'staff-password',
-    ])->assertSessionHasErrors('email');
+    ])->assertRedirect('/management');
 
-    $this->assertGuest();
-})->with('non-visitor login roles');
+    $this->assertAuthenticatedAs($user);
+})->with('management login roles');
 
 test('a guest cannot log out', function () {
     $this->post('/logout')->assertRedirect('/login');

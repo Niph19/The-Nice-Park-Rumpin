@@ -35,7 +35,7 @@ test('only admins can view the ticket list and it excludes non-ticket products',
 });
 
 test('a guest is redirected to management login from ticket management', function () {
-    $this->get('/management/tickets')->assertRedirect('/management/login');
+    $this->get('/management/tickets')->assertRedirect('/login');
 });
 
 test('petugas and visitors cannot list or change tickets', function (string $role) {

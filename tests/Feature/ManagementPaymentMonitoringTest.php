@@ -32,7 +32,7 @@ test('staff can monitor and filter payments without exposing the page to visitor
         'gross_amount' => 30000, 'status' => 'gagal',
     ]);
 
-    $this->get(route('management.payments.index'))->assertRedirect('/management/login');
+    $this->get(route('management.payments.index'))->assertRedirect('/login');
 
     $this->actingAs($staff)->get(route('management.payments.index', ['status' => 'pending']))
         ->assertOk()

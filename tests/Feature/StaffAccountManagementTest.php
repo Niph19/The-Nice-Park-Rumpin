@@ -37,7 +37,7 @@ test('only admins can view the staff account list', function () {
 });
 
 test('a guest is redirected to management login from staff accounts', function () {
-    $this->get('/management/staff')->assertRedirect('/management/login');
+    $this->get('/management/staff')->assertRedirect('/login');
 });
 
 test('petugas and visitors are forbidden from staff account management', function (string $role) {
@@ -177,7 +177,7 @@ test('inactive staff cannot log in to management', function () {
         'is_active' => false,
     ]);
 
-    $this->from('/management/login')->post('/management/login', [
+    $this->from('/login')->post('/login', [
         'email' => $staff->email,
         'password' => 'staff-password',
     ])->assertSessionHasErrors('email');
