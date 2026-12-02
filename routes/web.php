@@ -6,6 +6,7 @@ use App\Http\Controllers\ETicketController;
 use App\Http\Controllers\GeneralTicketOrderController;
 use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\ManagementContentController;
 use App\Http\Controllers\ManagementDashboardController;
 use App\Http\Controllers\ManagementETicketController;
 use App\Http\Controllers\ManagementLoginController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\ManagementSchoolRequestController;
 use App\Http\Controllers\MidtransNotificationController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicInformationController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\SchoolRequestController;
 use App\Http\Controllers\StaffAccountController;
@@ -23,9 +25,8 @@ use App\Http\Controllers\TicketController;
 use App\Http\Controllers\VisitCalendarController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::get('/', [PublicInformationController::class, 'home'])->name('home');
+Route::get('/guide', [PublicInformationController::class, 'guide'])->name('guide');
 Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/catalog/{product}', [CatalogController::class, 'show'])->name('catalog.show');
 Route::get('/calendar', [VisitCalendarController::class, 'index'])->name('calendar.index');
@@ -70,6 +71,11 @@ Route::prefix('management')->name('management.')->group(function () {
     Route::post('/tickets/validate', [ManagementETicketController::class, 'store'])->middleware(['auth', 'role:petugas,admin'])->name('tickets.validate');
     Route::get('/reports', [ManagementReportController::class, 'index'])->middleware(['auth', 'role:admin'])->name('reports.index');
     Route::get('/reports/pdf', [ManagementReportController::class, 'download'])->middleware(['auth', 'role:admin'])->name('reports.pdf');
+    Route::get('/content', [ManagementContentController::class, 'index'])->middleware(['auth', 'role:admin'])->name('content.index');
+    Route::put('/content/settings', [ManagementContentController::class, 'updateSettings'])->middleware(['auth', 'role:admin'])->name('content.settings.update');
+    Route::post('/content/faqs', [ManagementContentController::class, 'storeFaq'])->middleware(['auth', 'role:admin'])->name('content.faqs.store');
+    Route::put('/content/faqs/{faq}', [ManagementContentController::class, 'updateFaq'])->middleware(['auth', 'role:admin'])->name('content.faqs.update');
+    Route::delete('/content/faqs/{faq}', [ManagementContentController::class, 'destroyFaq'])->middleware(['auth', 'role:admin'])->name('content.faqs.destroy');
 });
 
 Route::middleware('auth')->group(function () {
