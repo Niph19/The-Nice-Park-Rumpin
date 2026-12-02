@@ -23,37 +23,56 @@
     </style>
 </head>
 <body class="min-h-screen antialiased">
-    <header class="border-b border-[var(--park-border)] bg-white">
-        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
-            <a href="{{ route('management.dashboard') }}" class="flex items-center gap-3 focus:outline-none focus:ring-2 focus:ring-[var(--park-green)] rounded-lg">
-                <img src="{{ asset('assets/brand/logo/logo.svg') }}" alt="Logo The Nice Park Rumpin" class="h-11 w-11 rounded-full object-contain">
+    @php
+        $managementNavigation = [
+            ['route' => 'management.dashboard', 'label' => 'Dashboard', 'en' => 'Dashboard', 'icon' => '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/>'],
+            ['route' => 'management.orders.index', 'label' => 'Pesanan', 'en' => 'Orders', 'icon' => '<path d="M6 3h12l2 4H4l2-4Z"/><path d="M4 7v13h16V7M9 11h6"/>'],
+            ['route' => 'management.payments.index', 'label' => 'Pembayaran', 'en' => 'Payments', 'icon' => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>'],
+            ['route' => 'management.tickets.validation', 'label' => 'Validasi tiket', 'en' => 'Validate tickets', 'icon' => '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v6h-2z"/>'],
+            ['route' => 'management.school-requests.index', 'label' => 'Permintaan sekolah', 'en' => 'School requests', 'icon' => '<path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h.01M15 9h.01"/>'],
+        ];
+        if ($user->role === 'admin') {
+            $managementNavigation = array_merge($managementNavigation, [
+                ['route' => 'management.staff.index', 'label' => 'Akun petugas', 'en' => 'Staff accounts', 'icon' => '<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/>'],
+                ['route' => 'management.tickets.index', 'label' => 'Tiket', 'en' => 'Tickets', 'icon' => '<path d="M4 5h16v4a3 3 0 0 0 0 6v4H4v-4a3 3 0 0 0 0-6zM12 5v2M12 11v2M12 17v2"/>'],
+                ['route' => 'management.packages.index', 'label' => 'Paket', 'en' => 'Packages', 'icon' => '<path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/>'],
+                ['route' => 'management.quotas.index', 'label' => 'Kuota tanggal', 'en' => 'Daily quotas', 'icon' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h7"/>'],
+                ['route' => 'management.holidays.index', 'label' => 'Hari libur', 'en' => 'Holidays', 'icon' => '<path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M3 12h2m14 0h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4"/>'],
+                ['route' => 'management.reports.index', 'label' => 'Laporan', 'en' => 'Reports', 'icon' => '<path d="M4 19V5M4 19h17M8 15l4-4 3 2 5-6"/>'],
+                ['route' => 'management.content.index', 'label' => 'Konten situs', 'en' => 'Site content', 'icon' => '<path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/>'],
+            ]);
+        }
+    @endphp
+    <aside class="sticky top-0 z-30 border-b border-[var(--park-border)] bg-white lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col lg:border-b-0 lg:border-r">
+        <div class="flex items-center justify-between gap-3 px-4 py-3 lg:px-5 lg:py-6">
+            <a href="{{ route('management.dashboard') }}" class="flex min-w-0 items-center gap-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--park-green)]">
+                <img src="{{ asset('assets/brand/logo/logo.svg') }}" alt="Logo The Nice Park Rumpin" class="h-10 w-10 rounded-full object-contain">
                 <span class="text-sm font-semibold leading-tight">The Nice Park<br>Rumpin</span>
             </a>
-            <nav class="flex flex-wrap items-center gap-3 sm:gap-4" aria-label="Navigasi pengelola" data-aria-id="Navigasi pengelola" data-aria-en="Management navigation">
-                <a href="{{ route('management.dashboard') }}" aria-current="page" class="text-sm font-semibold text-[var(--park-green)] underline underline-offset-4" data-id="Dashboard" data-en="Dashboard">Dashboard</a>
-                <a href="{{ route('management.orders.index') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)] hover:underline underline-offset-4" data-id="Pesanan" data-en="Orders">Pesanan</a>
-                <a href="{{ route('management.payments.index') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)] hover:underline underline-offset-4" data-id="Pembayaran" data-en="Payments">Pembayaran</a>
-                <a href="{{ route('management.tickets.validation') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)] hover:underline underline-offset-4" data-id="Validasi tiket" data-en="Validate tickets">Validasi tiket</a>
-                <a href="{{ route('management.school-requests.index') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)] hover:underline underline-offset-4" data-id="Permintaan sekolah" data-en="School requests">Permintaan sekolah</a>
-                @if ($user->role === 'admin')
-                    <a href="{{ route('management.staff.index') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)] hover:underline underline-offset-4" data-id="Akun petugas" data-en="Staff accounts">Akun petugas</a>
-                    <a href="{{ route('management.tickets.index') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)] hover:underline underline-offset-4" data-id="Tiket" data-en="Tickets">Tiket</a>
-                    <a href="{{ route('management.packages.index') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)] hover:underline underline-offset-4" data-id="Paket" data-en="Packages">Paket</a>
-                    <a href="{{ route('management.quotas.index') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)] hover:underline underline-offset-4" data-id="Kuota tanggal" data-en="Daily quotas">Kuota tanggal</a>
-                    <a href="{{ route('management.holidays.index') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)] hover:underline underline-offset-4" data-id="Hari libur" data-en="Holidays">Hari libur</a>
-                    <a href="{{ route('management.reports.index') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)] hover:underline underline-offset-4" data-id="Laporan" data-en="Reports">Laporan</a>
-                    <a href="{{ route('management.content.index') }}" class="text-sm font-medium text-slate-700 hover:text-[var(--park-green)] hover:underline underline-offset-4" data-id="Konten situs" data-en="Site content">Konten situs</a>
-                @endif
-                <button type="button" id="language-toggle" aria-label="Ganti bahasa ke English" aria-pressed="false" class="rounded-md border border-[var(--park-border)] px-2.5 py-1 text-sm font-semibold text-[var(--park-green)] hover:bg-[#eaf2e8] focus:outline-none focus:ring-2 focus:ring-[var(--park-green)]" data-id="ID" data-en="EN">ID</button>
-                <form method="POST" action="{{ route('logout') }}" class="inline">
-                    @csrf
-                    <button type="submit" class="rounded-lg bg-[var(--park-green)] px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-[#2a5637] focus:outline-none focus:ring-2 focus:ring-[var(--park-green)] focus:ring-offset-2" data-id="Keluar" data-en="Log out">Keluar</button>
-                </form>
-            </nav>
+            <button type="button" class="language-toggle rounded-md border border-[var(--park-border)] px-2.5 py-1 text-sm font-semibold text-[var(--park-green)] hover:bg-[#eaf2e8] focus:outline-none focus:ring-2 focus:ring-[var(--park-green)] lg:hidden" aria-label="Ganti bahasa ke English" aria-pressed="false" data-id="ID" data-en="EN">ID</button>
         </div>
-    </header>
+        <nav class="flex max-w-full gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-y-auto lg:px-3 lg:pb-4" aria-label="Navigasi pengelola" data-aria-id="Navigasi pengelola" data-aria-en="Management navigation">
+            @foreach ($managementNavigation as $item)
+                @php
+                    $isActive = request()->routeIs($item['route']);
+                @endphp
+                <a href="{{ route($item['route']) }}" {{ $isActive ? 'aria-current=page' : '' }} @class(['flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--park-green)] lg:w-full', 'bg-[#eaf2e8] text-[var(--park-green)]' => $isActive, 'text-slate-700 hover:bg-slate-50 hover:text-[var(--park-green)]' => ! $isActive])>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 shrink-0">{!! $item['icon'] !!}</svg>
+                    <span data-id="{{ $item['label'] }}" data-en="{{ $item['en'] }}">{{ $item['label'] }}</span>
+                </a>
+            @endforeach
+            <form method="POST" action="{{ route('logout') }}" class="shrink-0 lg:mt-auto lg:hidden">@csrf<button type="submit" class="rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600" data-id="Keluar" data-en="Log out">Keluar</button></form>
+        </nav>
+        <div class="hidden border-t border-[var(--park-border)] p-4 lg:block">
+            <p class="mb-3 truncate text-xs text-slate-600">{{ $user->name }} <span class="font-semibold text-[var(--park-green)]">· {{ ucfirst($user->role) }}</span></p>
+            <div class="flex items-center justify-between gap-3">
+                <button type="button" class="language-toggle rounded-md border border-[var(--park-border)] px-2.5 py-1 text-sm font-semibold text-[var(--park-green)] hover:bg-[#eaf2e8] focus:outline-none focus:ring-2 focus:ring-[var(--park-green)]" aria-label="Ganti bahasa ke English" aria-pressed="false" data-id="ID" data-en="EN">ID</button>
+                <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600" data-id="Keluar" data-en="Log out">Keluar</button></form>
+            </div>
+        </div>
+    </aside>
 
-    <main class="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
+    <main class="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10 lg:ml-64">
         @if (session('status'))
             <p role="status" class="mb-6 rounded-xl border border-[#c5dcc2] bg-[#eaf2e8] px-4 py-3 text-sm font-medium text-[var(--park-green)]">{{ session('status') }}</p>
         @endif
@@ -399,15 +418,15 @@
     </main>
 
     <script>
-        const languageToggle = document.getElementById('language-toggle');
-        if (languageToggle) {
+        document.querySelectorAll('.language-toggle').forEach((languageToggle) => {
             languageToggle.addEventListener('click', (event) => {
-                const button = event.currentTarget;
                 const isEnglish = document.documentElement.lang !== 'en';
                 document.documentElement.lang = isEnglish ? 'en' : 'id';
-                button.textContent = isEnglish ? 'EN' : 'ID';
-                button.setAttribute('aria-label', isEnglish ? 'Switch to Bahasa Indonesia' : 'Ganti bahasa ke English');
-                button.setAttribute('aria-pressed', String(isEnglish));
+                document.querySelectorAll('.language-toggle').forEach((button) => {
+                    button.textContent = isEnglish ? 'EN' : 'ID';
+                    button.setAttribute('aria-label', isEnglish ? 'Switch to Bahasa Indonesia' : 'Ganti bahasa ke English');
+                    button.setAttribute('aria-pressed', String(isEnglish));
+                });
                 document.querySelectorAll('[data-id][data-en]').forEach((element) => {
                     element.textContent = isEnglish ? element.dataset.en : element.dataset.id;
                 });
@@ -415,7 +434,7 @@
                     element.setAttribute('aria-label', isEnglish ? element.dataset.ariaEn : element.dataset.ariaId);
                 });
             });
-        }
+        });
 
         const refreshLink = document.querySelector('[data-dashboard-refresh]');
         const loadingIndicator = document.getElementById('dashboard-loading-indicator');

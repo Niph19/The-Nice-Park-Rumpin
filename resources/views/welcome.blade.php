@@ -29,8 +29,19 @@
                 <a href="#tentang" class="hidden hover:underline sm:inline" data-id="Tentang" data-en="About">Tentang</a>
                 <a href="#informasi" class="hidden hover:underline sm:inline" data-id="Informasi" data-en="Information">Informasi</a>
                 <a href="{{ route('guide') }}" class="hover:underline" data-id="Panduan" data-en="Guide">Panduan</a>
-                <button type="button" id="language-toggle" aria-label="Switch to English" aria-pressed="false" class="rounded px-1 py-1 underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-white">ID</button>
-                <a href="{{ route('login') }}" class="rounded-full border border-white/70 px-4 py-2 hover:bg-white hover:text-[var(--park-green)]" data-id="Masuk" data-en="Sign in">Masuk</a>
+                @auth
+                    <details class="relative">
+                        <summary class="cursor-pointer list-none rounded-full border border-white/70 px-4 py-2 hover:bg-white hover:text-[var(--park-green)] focus:outline-none focus:ring-2 focus:ring-white">{{ auth()->user()->name }}</summary>
+                        <div class="absolute right-0 mt-2 w-48 rounded-xl bg-white p-2 text-slate-800 shadow-xl">
+                            <a href="{{ route('profile.edit') }}" class="block rounded-lg px-3 py-2 hover:bg-slate-100" data-id="Cek profil" data-en="View profile">Cek profil</a>
+                            <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="block w-full rounded-lg px-3 py-2 text-left hover:bg-slate-100" data-id="Keluar" data-en="Log out">Keluar</button></form>
+                        </div>
+                    </details>
+                @else
+                    <a href="{{ route('login') }}" class="rounded-full border border-white/70 px-4 py-2 hover:bg-white hover:text-[var(--park-green)]" data-id="Masuk" data-en="Sign in">Masuk</a>
+                    <a href="{{ route('register') }}" class="hidden rounded-full bg-white px-4 py-2 text-[var(--park-green)] sm:inline-flex" data-id="Daftar" data-en="Register">Daftar</a>
+                @endauth
+                <button type="button" id="language-toggle" aria-label="Switch to English" aria-pressed="false" class="rounded px-1 py-1 underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-white" data-id="ID" data-en="EN">ID</button>
             </div>
         </nav>
     </header>
@@ -46,6 +57,35 @@
                 <a href="{{ route('catalog.index') }}" class="park-button mt-8 inline-flex rounded-full px-6 py-3 font-semibold text-white shadow-lg focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[var(--park-green)]" data-id="Lihat tiket dan paket" data-en="View tickets and packages">Lihat tiket dan paket</a>
             </div>
             <span class="absolute bottom-5 right-6 text-xs text-white/80" data-id="Foto: aset resmi The Nice Park Rumpin" data-en="Photo: official The Nice Park Rumpin asset">Foto: aset resmi The Nice Park Rumpin</span>
+        </section>
+
+        <section id="tiket-paket" class="bg-[#eaf2e8] py-16 sm:py-20" aria-labelledby="tickets-heading">
+            <div class="mx-auto max-w-7xl px-5 sm:px-8">
+                <div class="flex flex-wrap items-end justify-between gap-5">
+                    <div><h2 id="tickets-heading" class="text-3xl font-semibold tracking-tight sm:text-4xl" data-id="Tiket dan paket" data-en="Tickets and packages">Tiket dan paket</h2><p class="mt-3 max-w-xl text-sm leading-6 text-slate-700" data-id="Lihat pilihan yang tersedia dan harga sesuai hari kunjungan." data-en="Explore available options and prices by visit day.">Lihat pilihan yang tersedia dan harga sesuai hari kunjungan.</p></div>
+                    <a href="{{ route('catalog.index') }}" class="font-semibold text-[var(--park-green)] underline underline-offset-4" data-id="Lihat semua pilihan" data-en="See all options">Lihat semua pilihan</a>
+                </div>
+                @if ($products->isEmpty())
+                    <p class="mt-8 rounded-xl bg-white p-5 text-sm text-slate-700" data-id="Belum ada tiket atau paket aktif untuk ditampilkan." data-en="There are no active tickets or packages to show yet.">Belum ada tiket atau paket aktif untuk ditampilkan.</p>
+                @else
+                    <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                        @foreach ($products as $product)
+                            @php
+                                $copy = $product->localizedCopy();
+                            @endphp
+                            <article class="flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-[var(--park-border)]">
+                                <h3 class="text-xl font-semibold" data-id="{{ $copy['name_id'] }}" data-en="{{ $copy['name_en'] }}">{{ $copy['name_id'] }}</h3>
+                                <p class="mt-3 flex-1 text-sm leading-6 text-slate-600" data-id="{{ $copy['description_id'] }}" data-en="{{ $copy['description_en'] }}">{{ $copy['description_id'] }}</p>
+                                <dl class="mt-5 space-y-2 border-t border-slate-100 pt-4 text-sm">
+                                    <div class="flex justify-between gap-3"><dt data-id="Hari biasa" data-en="Weekday">Hari biasa</dt><dd class="font-semibold">Rp{{ number_format((float) $product->price_weekday, 0, ',', '.') }}</dd></div>
+                                    <div class="flex justify-between gap-3"><dt data-id="Akhir pekan/libur" data-en="Weekend/holiday">Akhir pekan/libur</dt><dd class="font-semibold">Rp{{ number_format((float) $product->price_holiday, 0, ',', '.') }}</dd></div>
+                                </dl>
+                                <a href="{{ route('catalog.show', $product) }}" class="park-button mt-5 rounded-lg px-4 py-3 text-center font-semibold text-white focus:outline-none focus:ring-2 focus:ring-[var(--park-green)] focus:ring-offset-2" data-id="Lihat detail" data-en="View details">Lihat detail</a>
+                            </article>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
         </section>
 
         <section id="tentang" class="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[.8fr_1.2fr] lg:items-end">
