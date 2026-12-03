@@ -94,5 +94,7 @@ class DatabaseSeeder extends Seeder
                 ],
             );
         }
+
+        $this->call(DemoParkDataSeeder::class);
     }
 }
