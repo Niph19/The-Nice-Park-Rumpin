@@ -8,9 +8,10 @@
             @vite(['resources/css/app.css', 'resources/js/app.js'])
         @endif
     </head>
-    <body class="account-shell min-h-screen antialiased">
-        @include('partials.customer-navigation')
-        <main class="mx-auto max-w-6xl rounded-2xl border border-park-border bg-white p-5 shadow-sm sm:p-8">
+    <body class="min-h-screen antialiased bg-park-paper">
+        @include('partials.public-navigation')
+        <main class="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+        <div class="rounded-2xl border border-park-border bg-white p-5 shadow-sm sm:p-8">
             <header>
                 <div>
                     <h1 class="text-2xl font-semibold sm:text-3xl" data-id="Kalender ketersediaan kunjungan" data-en="Visit availability calendar">Kalender ketersediaan kunjungan</h1>
@@ -95,19 +96,8 @@
             @endif
 
             <p class="mt-6 text-sm text-park-muted" data-id="Kapasitas diambil dari kuota taman yang dikonfigurasi admin; kuota tidak dibuat otomatis." data-en="Capacity comes from the park quota configured by an admin; quota rows are never created automatically.">Kapasitas diambil dari kuota taman yang dikonfigurasi admin; kuota tidak dibuat otomatis.</p>
+        </div>
         </main>
-        <script>
-            document.getElementById('language-toggle').addEventListener('click', (event) => {
-                const button = event.currentTarget;
-                const isEnglish = document.documentElement.lang !== 'en';
-                document.documentElement.lang = isEnglish ? 'en' : 'id';
-                button.textContent = isEnglish ? 'EN' : 'ID';
-                button.setAttribute('aria-label', isEnglish ? 'Switch to Bahasa Indonesia' : 'Switch to English');
-                button.setAttribute('aria-pressed', String(isEnglish));
-                document.querySelectorAll('[data-id][data-en]').forEach((element) => {
-                    element.textContent = isEnglish ? element.dataset.en : element.dataset.id;
-                });
-            });
-        </script>
+        @include('partials.lang-toggle-script')
     </body>
 </html>

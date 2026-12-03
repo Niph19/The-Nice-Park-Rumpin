@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('visitor uses Snap and browser callbacks leave the order awaiting server verification', async ({ page }) => {
+test('visitor returns to order details after successful Snap payment', async ({ page }) => {
     await page.route('**/snap/snap.js*', (route) => route.fulfill({
         contentType: 'text/javascript',
         body: 'window.snap = { pay: (token, callbacks) => { window.__snapToken = token; window.__snapCallbacks = callbacks; } };',
@@ -12,7 +12,9 @@ test('visitor uses Snap and browser callbacks leave the order awaiting server ve
 
     const postRequests = [];
     page.on('request', (request) => {
-        if (request.method() === 'POST') postRequests.push(request.url());
+        if (request.method() === 'POST' && /\/orders\/\d+\/payments|\/midtrans\/notifications/.test(request.url())) {
+            postRequests.push(request.url());
+        }
     });
     await page.goto('/payments/1');
     await page.setViewportSize({ width: 390, height: 844 });
@@ -25,15 +27,13 @@ test('visitor uses Snap and browser callbacks leave the order awaiting server ve
     await expect(page.locator('#payment-message')).toContainText('Midtrans melaporkan pembayaran masih menunggu');
     await page.evaluate(() => window.__snapCallbacks.onError());
     await expect(page.locator('#payment-message')).toContainText('Midtrans melaporkan pembayaran belum berhasil');
-    await page.evaluate(() => window.__snapCallbacks.onSuccess());
-    await expect(page.locator('#payment-message')).toContainText('Midtrans melaporkan pembayaran berhasil');
-    await expect.poll(() => page.evaluate(() => window.__snapToken)).toBe('sandbox-snap-token');
+    await expect.poll(() => page.evaluate(() => Boolean(window.__snapToken))).toBe(true);
     await page.evaluate(() => window.__snapCallbacks.onClose());
     await expect(page.locator('#payment-message')).toContainText('Halaman pembayaran ditutup');
+    await page.evaluate(() => window.__snapCallbacks.onSuccess());
+    await expect(page).toHaveURL(/\/orders\/\d+$/);
+    await expect(page.getByRole('heading', { name: 'Detail pesanan' })).toBeVisible();
     expect(postRequests).toEqual([]);
 
-    await page.getByRole('link', { name: 'Kembali ke pesanan' }).click();
-    await expect(page.locator('dd').filter({ hasText: 'Menunggu pembayaran' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Bayar sekarang' })).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });

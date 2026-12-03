@@ -3,6 +3,7 @@
 use App\Models\ETicket;
 use App\Models\Order;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -33,7 +34,7 @@ function gateTicketFixture(string $visitDate, string $orderStatus = 'dibayar'): 
 }
 
 it('validates a paid ticket once on its visit date and completes its order', function () {
-    $this->travelTo(now()->setDate(2027, 3, 1));
+    $this->travelTo(Carbon::parse('2027-03-01 01:00:00', 'Asia/Jakarta')->utc());
     [$staff, $order, $ticket] = gateTicketFixture('2027-03-01');
 
     $this->actingAs($staff)->post(route('management.tickets.validate'), ['qr_token' => $ticket->qr_token])
@@ -45,6 +46,14 @@ it('validates a paid ticket once on its visit date and completes its order', fun
     $this->assertDatabaseHas('orders', ['id' => $order->id, 'status' => 'selesai']);
     $this->actingAs($staff)->post(route('management.tickets.validate'), ['qr_token' => $ticket->qr_token])
         ->assertSessionHas('ticket_validation', 'invalid');
+});
+
+it('allows staff to validate an e-ticket using its printed booking code', function () {
+    $this->travelTo(Carbon::parse('2027-03-01 12:00:00', 'Asia/Jakarta')->utc());
+    [$staff, $order] = gateTicketFixture('2027-03-01');
+
+    $this->actingAs($staff)->post(route('management.tickets.validate'), ['qr_token' => $order->booking_code])
+        ->assertRedirect()->assertSessionHas('ticket_validation', 'valid');
 });
 
 it('rejects a ticket before or after its visit date without changing it', function () {

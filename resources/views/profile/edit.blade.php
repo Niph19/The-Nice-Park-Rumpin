@@ -8,9 +8,10 @@
             @vite(['resources/css/app.css', 'resources/js/app.js'])
         @endif
     </head>
-    <body class="account-shell min-h-screen antialiased">
-    @include('partials.customer-navigation')
-        <main class="mx-auto max-w-md rounded-2xl border border-park-border bg-white p-6 shadow-sm sm:p-8">
+    <body class="pengunjung-shell min-h-screen antialiased">
+    @include('partials.pengunjung-sidebar')
+        <main class="pengunjung-main-content mx-auto max-w-md px-5 py-10 sm:px-8 sm:py-14">
+            <div class="rounded-2xl border border-park-border bg-white p-6 shadow-sm sm:p-8">
             <a href="{{ url('/') }}" class="text-sm font-medium text-park-green-dark underline underline-offset-4" data-id="Kembali" data-en="Back">Kembali</a>
             <h1 class="mt-4 text-2xl font-semibold sm:text-3xl" data-id="Profil Pengunjung" data-en="Visitor profile">Profil Pengunjung</h1>
 
@@ -63,6 +64,7 @@
 
                 <button type="submit" class="w-full rounded-lg bg-park-green px-4 py-2.5 font-semibold text-white transition-colors hover:bg-park-green-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-park-green focus-visible:ring-offset-2" data-id="Simpan perubahan" data-en="Save changes">Simpan perubahan</button>
             </form>
+        </div>
         </main>
     </body>
 </html>

@@ -9,13 +9,9 @@
     <style>:root { --park-green:#356B45; --park-paper:#F7F5ED; } body { background:var(--park-paper); color:#1d2b21; font-family:'Instrument Sans',ui-sans-serif,system-ui,sans-serif; }</style>
     <script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="{{ $clientKey }}"></script>
 </head>
-<body class="account-shell min-h-screen antialiased">
-    @include('partials.customer-navigation')
-    <header class="border-b border-[#dfe7db] bg-white"><nav class="mx-auto flex max-w-4xl items-center justify-between px-5 py-4 sm:px-8" aria-label="Navigasi utama">
-        <a href="{{ route('home') }}" class="flex items-center gap-3"><img src="{{ asset('assets/brand/logo/logo.svg') }}" alt="Logo The Nice Park Rumpin" class="h-11 w-11 rounded-full object-contain"><span class="text-sm font-semibold">The Nice Park<br>Rumpin</span></a>
-        <button type="button" id="language-toggle" aria-label="Ganti bahasa ke English" aria-pressed="false" class="rounded px-1 py-1 underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[var(--park-green)]" data-id="ID" data-en="EN">ID</button>
-    </nav></header>
-    <main class="mx-auto max-w-2xl px-5 py-10 sm:px-8 sm:py-14">
+<body class="pengunjung-shell min-h-screen antialiased">
+    @include('partials.pengunjung-sidebar')
+    <main class="pengunjung-main-content mx-auto max-w-2xl px-5 py-10 sm:px-8 sm:py-14">
         <section class="rounded-2xl border border-[#dfe7db] bg-white p-6 shadow-sm sm:p-9">
             <p class="text-sm font-semibold text-[var(--park-green)]" data-id="Pembayaran aman melalui Midtrans Sandbox" data-en="Secure payment through Midtrans Sandbox">Pembayaran aman melalui Midtrans Sandbox</p>
             <h1 class="mt-2 text-3xl font-semibold tracking-tight" data-id="Selesaikan pembayaran" data-en="Complete your payment">Selesaikan pembayaran</h1>
@@ -37,30 +33,20 @@
         </section>
     </main>
     <script>
-        const languageToggle = document.getElementById('language-toggle');
+        const languageToggle = document.getElementById('pgsb-lang-toggle');
         const paymentMessage = document.getElementById('payment-message');
+        const finishUrl = {{ Illuminate\Support\Js::from(route('orders.payments.finish', $payment->order)) }};
         let messageState = 'pending';
         const updateMessage = () => {
             const language = document.documentElement.lang === 'en' ? 'en' : 'id';
             paymentMessage.textContent = paymentMessage.dataset[`${messageState}${language[0].toUpperCase()}${language.slice(1)}`];
         };
 
-        languageToggle.addEventListener('click', (event) => {
-            const button = event.currentTarget;
-            const isEnglish = document.documentElement.lang !== 'en';
-            document.documentElement.lang = isEnglish ? 'en' : 'id';
-            button.textContent = isEnglish ? 'EN' : 'ID';
-            button.setAttribute('aria-label', isEnglish ? 'Switch to Bahasa Indonesia' : 'Ganti bahasa ke English');
-            button.setAttribute('aria-pressed', String(isEnglish));
-            document.querySelectorAll('[data-id][data-en]').forEach((element) => {
-                element.textContent = isEnglish ? element.dataset.en : element.dataset.id;
-            });
-            updateMessage();
-        });
+        languageToggle?.addEventListener('click', updateMessage);
 
         document.getElementById('pay-button').addEventListener('click', () => {
             window.snap.pay({{ Illuminate\Support\Js::from($payment->snap_token) }}, {
-                onSuccess: () => { messageState = 'success'; updateMessage(); },
+                onSuccess: () => { window.location.assign(finishUrl); },
                 onPending: () => { messageState = 'waiting'; updateMessage(); },
                 onError: () => { messageState = 'failed'; updateMessage(); },
                 onClose: () => { messageState = 'closed'; updateMessage(); }

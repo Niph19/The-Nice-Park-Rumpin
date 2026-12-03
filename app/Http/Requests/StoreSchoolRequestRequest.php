@@ -33,7 +33,7 @@ class StoreSchoolRequestRequest extends FormRequest
         return [
             'school_name' => ['required', 'string', 'max:255'],
             'pic_name' => ['required', 'string', 'max:255'],
-            'contact_phone' => ['required', 'string', 'max:20'],
+            'contact_phone' => ['required', 'string', 'min:10', 'max:20'],
             'product_id' => [
                 'required',
                 'integer',
@@ -41,6 +41,17 @@ class StoreSchoolRequestRequest extends FormRequest
             ],
             'visit_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'participant_count' => ['required', 'integer', 'min:1'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'contact_phone.min' => 'Nomor kontak minimal 10 karakter.',
+            'contact_phone.max' => 'Nomor kontak maksimal 20 karakter.',
         ];
     }
 

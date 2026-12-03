@@ -23,7 +23,10 @@ class ManagementETicketController extends Controller
 
         $result = DB::transaction(function () use ($validated, $request): string {
             $ticket = ETicket::query()
-                ->where('qr_token', $validated['qr_token'])
+                ->where(function ($query) use ($validated): void {
+                    $query->where('qr_token', $validated['qr_token'])
+                        ->orWhereHas('order', fn ($orderQuery) => $orderQuery->where('booking_code', $validated['qr_token']));
+                })
                 ->lockForUpdate()
                 ->first();
 
@@ -34,7 +37,7 @@ class ManagementETicketController extends Controller
             $ticket->load('order.dailyQuota');
             $order = $ticket->order;
 
-            if ($order->status !== 'dibayar' || ! $order->dailyQuota->visit_date->isToday()) {
+            if ($order->status !== 'dibayar' || $order->dailyQuota->visit_date->toDateString() !== now('Asia/Jakarta')->toDateString()) {
                 return 'invalid';
             }
 

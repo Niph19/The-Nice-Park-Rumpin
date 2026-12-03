@@ -8,13 +8,9 @@
     @endif
     <style>:root { --park-green:#356B45; --park-paper:#F7F5ED; } body { background:var(--park-paper); color:#1d2b21; font-family:'Instrument Sans',ui-sans-serif,system-ui,sans-serif; }</style>
 </head>
-<body class="account-shell min-h-screen antialiased">
-    @include('partials.customer-navigation')
-    <header class="border-b border-[#dfe7db] bg-white"><nav class="mx-auto flex max-w-5xl items-center justify-between px-5 py-4 sm:px-8" aria-label="Navigasi utama">
-        <a href="{{ route('home') }}" class="flex items-center gap-3"><img src="{{ asset('assets/brand/logo/logo.svg') }}" alt="Logo The Nice Park Rumpin" class="h-11 w-11 rounded-full object-contain"><span class="text-sm font-semibold">The Nice Park<br>Rumpin</span></a>
-        <div class="flex items-center gap-4"><a href="{{ route('orders.index') }}" class="text-sm font-medium text-[var(--park-green)] underline underline-offset-4" data-id="Pesanan" data-en="Orders">Pesanan</a><button type="button" id="language-toggle" aria-label="Ganti bahasa ke English" aria-pressed="false" class="rounded px-1 py-1 underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[var(--park-green)]" data-id="ID" data-en="EN">ID</button></div>
-    </nav></header>
-    <main class="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
+<body class="pengunjung-shell min-h-screen antialiased">
+    @include('partials.pengunjung-sidebar')
+    <main class="pengunjung-main-content mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
         <div class="flex flex-wrap items-end justify-between gap-4"><div><p class="text-sm font-semibold uppercase tracking-[.15em] text-[var(--park-green)]" data-id="Akun pengunjung" data-en="Visitor account">Akun pengunjung</p><h1 class="mt-2 text-3xl font-semibold tracking-tight" data-id="Permintaan paket sekolah" data-en="School package requests">Permintaan paket sekolah</h1></div><a href="{{ route('school-requests.create') }}" class="inline-flex rounded-lg bg-[var(--park-green)] px-4 py-2.5 font-semibold text-white focus:outline-none focus:ring-2 focus:ring-[var(--park-green)] focus:ring-offset-2" data-id="Ajukan permintaan" data-en="Submit a request">Ajukan permintaan</a></div>
         @if (session('status'))
             @php [$statusId, $statusEn] = match (session('status')) { 'Permintaan berhasil diperbarui dan dikirim ulang.' => ['Permintaan berhasil diperbarui dan dikirim ulang.', 'Your request was updated and resubmitted.'], 'Permintaan paket sekolah berhasil dikirim.' => ['Permintaan paket sekolah berhasil dikirim.', 'Your school package request was submitted.'], 'Permintaan berhasil dibatalkan.' => ['Permintaan berhasil dibatalkan.', 'Your request was cancelled.'], default => [session('status'), session('status')] }; @endphp

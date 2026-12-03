@@ -248,6 +248,15 @@ it('validates the school package minimum, active category, required fields, and 
         'participant_count' => 29,
     ])->assertSessionHasErrors(['school_name', 'visit_date', 'participant_count']);
 
+    $this->actingAs($owner)->post(route('school-requests.store'), [
+        'school_name' => 'SMP Contoh',
+        'pic_name' => 'Budi',
+        'contact_phone' => '123',
+        'product_id' => $productId,
+        'visit_date' => '2027-01-02',
+        'participant_count' => 30,
+    ])->assertSessionHasErrors('contact_phone');
+
     foreach ([$inactiveProductId, $groupProductId] as $invalidProductId) {
         $this->actingAs($owner)->post(route('school-requests.store'), [
             'school_name' => 'SMP Contoh',

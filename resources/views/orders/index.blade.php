@@ -8,20 +8,9 @@
     @endif
     <style>:root { --park-green:#356B45; --park-paper:#F7F5ED; } body { background:var(--park-paper); color:#1d2b21; font-family:'Instrument Sans',ui-sans-serif,system-ui,sans-serif; }</style>
 </head>
-<body class="account-shell min-h-screen antialiased">
-    @include('partials.customer-navigation')
-    <header class="border-b border-[#dfe7db] bg-white">
-        <nav class="mx-auto flex max-w-4xl items-center justify-between px-5 py-4 sm:px-8" aria-label="Navigasi utama">
-            <a href="{{ route('home') }}" class="flex items-center gap-3"><img src="{{ asset('assets/brand/logo/logo.svg') }}" alt="Logo The Nice Park Rumpin" class="h-11 w-11 rounded-full object-contain"><span class="text-sm font-semibold">The Nice Park<br>Rumpin</span></a>
-            <div class="flex items-center gap-5">
-                <a href="{{ route('orders.index') }}" aria-current="page" class="text-sm font-semibold text-[var(--park-green)] underline underline-offset-4" data-id="Pesanan" data-en="Orders">Pesanan</a>
-                <a href="{{ route('school-requests.index') }}" class="text-sm font-medium text-[var(--park-green)] underline underline-offset-4" data-id="Permintaan sekolah" data-en="School requests">Permintaan sekolah</a>
-                <button type="button" id="language-toggle" aria-label="Ganti bahasa ke English" aria-pressed="false" class="rounded px-1 py-1 underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[var(--park-green)]" data-id="ID" data-en="EN">ID</button>
-            </div>
-        </nav>
-    </header>
-
-    <main class="mx-auto max-w-4xl px-5 py-10 sm:px-8 sm:py-14">
+<body class="pengunjung-shell min-h-screen antialiased">
+    @include('partials.pengunjung-sidebar')
+    <main class="pengunjung-main-content mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <p class="text-sm font-semibold text-[var(--park-green)]" data-id="Akun pengunjung" data-en="Visitor account">Akun pengunjung</p>
@@ -104,22 +93,6 @@
             @endif
         @endif
     </main>
-
-    <script>
-        document.getElementById('language-toggle').addEventListener('click', (event) => {
-            const button = event.currentTarget;
-            const isEnglish = document.documentElement.lang !== 'en';
-            document.documentElement.lang = isEnglish ? 'en' : 'id';
-            button.textContent = isEnglish ? 'EN' : 'ID';
-            button.setAttribute('aria-label', isEnglish ? 'Switch to Bahasa Indonesia' : 'Ganti bahasa ke English');
-            button.setAttribute('aria-pressed', String(isEnglish));
-            document.querySelectorAll('[data-id][data-en]').forEach((element) => {
-                element.textContent = isEnglish ? element.dataset.en : element.dataset.id;
-            });
-            document.querySelectorAll('[data-aria-id][data-aria-en]').forEach((element) => {
-                element.setAttribute('aria-label', isEnglish ? element.dataset.ariaEn : element.dataset.ariaId);
-            });
-        });
-    </script>
+    @include('partials.lang-toggle-script')
 </body>
 </html>
