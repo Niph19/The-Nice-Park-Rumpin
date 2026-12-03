@@ -12,6 +12,8 @@ use LogicException;
 uses(RefreshDatabase::class);
 
 test('database seeder creates complete demo data without duplicates', function () {
+    $this->travelTo('2026-12-03 10:00:00');
+
     User::factory()->create([
         'name' => 'Nama Lama',
         'email' => 'test@example.com',
@@ -49,7 +51,7 @@ test('database seeder creates complete demo data without duplicates', function (
         ->and((int) Product::where('category', 'paket_sekolah')->value('price_weekday'))->toBe(20000)
         ->and((int) Product::where('category', 'paket_sekolah')->value('price_holiday'))->toBe(25000);
 
-    $this->assertDatabaseCount('daily_quotas', 8);
+    $this->assertDatabaseCount('daily_quotas', 64);
     $this->assertDatabaseCount('holidays', 2);
     $this->assertDatabaseCount('school_requests', 4);
     $this->assertDatabaseCount('school_request_logs', 9);
@@ -62,6 +64,8 @@ test('database seeder creates complete demo data without duplicates', function (
     $this->assertDatabaseCount('faqs', 3);
     $this->assertDatabaseCount('site_settings', 3);
 
+    $this->assertDatabaseHas('daily_quotas', ['visit_date' => '2026-12-03', 'quota' => 100, 'booked' => 0]);
+    $this->assertDatabaseHas('daily_quotas', ['visit_date' => '2027-01-31', 'quota' => 100, 'booked' => 0]);
     $this->assertDatabaseHas('daily_quotas', ['visit_date' => '2027-01-15', 'booked' => 2]);
     $this->assertDatabaseHas('orders', [
         'booking_code' => 'DEMO-ORDER-PENDING-001',

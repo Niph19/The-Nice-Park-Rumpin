@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\SchoolRequest;
 use App\Models\SiteSetting;
 use App\Models\User;
+use DateTimeImmutable;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -70,6 +71,16 @@ class DemoParkDataSeeder extends Seeder
                     ->where('id', $dailyQuota->getKey())
                     ->update(['booked' => $quota['booked']]);
             }
+        }
+
+        $calendarStart = new DateTimeImmutable(today()->startOfMonth()->toDateString());
+        $calendarEnd = $calendarStart->modify('+2 months')->modify('-1 day');
+
+        for ($visitDate = $calendarStart; $visitDate <= $calendarEnd; $visitDate = $visitDate->modify('+1 day')) {
+            DailyQuota::query()->firstOrCreate(
+                ['visit_date' => $visitDate->format('Y-m-d')],
+                ['quota' => 100, 'is_closed' => false, 'close_reason' => null],
+            );
         }
 
         $quotas = DailyQuota::query()
