@@ -19,14 +19,87 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
     --color-park-green: var(--park-green);
+    --color-park-green-dark: #285539;
     --color-park-leaf: var(--park-leaf);
     --color-park-paper: var(--park-paper);
+    --color-park-soft: #eaf2e8;
     --color-park-ink: var(--park-ink);
+    --color-park-muted: var(--park-muted);
+    --color-park-border: var(--park-border);
 }
 
 body {
     color: var(--park-ink);
     font-family: var(--font-sans);
+}
+
+.management-shell,
+.account-shell {
+    min-height: 100vh;
+    background: var(--park-paper);
+    color: var(--park-ink);
+    font-family: var(--font-sans);
+    padding: 0;
+}
+
+.management-shell {
+    padding: 0;
+}
+
+.management-shell > main {
+    min-width: 0;
+    margin: 1.5rem 1rem;
+}
+
+.account-shell > main {
+    min-width: 0;
+    margin: 1.5rem 1rem;
+}
+
+.management-shell input:not([type='hidden']):not([type='checkbox']):not([type='radio']),
+.management-shell select,
+.management-shell textarea,
+.account-shell input:not([type='hidden']):not([type='checkbox']):not([type='radio']),
+.account-shell select,
+.account-shell textarea {
+    border-color: var(--park-border);
+    border-radius: 0.625rem;
+}
+
+.management-shell input:focus-visible,
+.management-shell select:focus-visible,
+.management-shell textarea:focus-visible,
+.account-shell input:focus-visible,
+.account-shell select:focus-visible,
+.account-shell textarea:focus-visible {
+    border-color: var(--park-green);
+    outline: 2px solid color-mix(in srgb, var(--park-green) 28%, transparent);
+    outline-offset: 1px;
+}
+
+.management-shell input[type='checkbox'],
+.account-shell input[type='checkbox'] {
+    accent-color: var(--park-green);
+}
+
+.management-shell thead {
+    border-color: var(--park-border);
+    color: var(--park-muted);
+}
+
+.management-shell tbody tr + tr {
+    border-color: var(--park-border);
+}
+
+@media (min-width: 1024px) {
+    .management-shell > main {
+        margin-left: 16rem;
+        margin-right: 1rem;
+    }
+
+    .account-shell > main {
+        margin: 2rem auto;
+    }
 }
 
 ::selection {

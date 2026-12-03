@@ -20,28 +20,23 @@
     }
 @endphp
 <style>
-    body > header:not(.management-sidebar) { display: none !important; }
-    @media (min-width: 1024px) {
-        body > main { margin-left: 16rem !important; }
-        body { padding-left: 0 !important; }
-    }
+    body.management-shell > header:not(.management-sidebar) { display: none !important; }
 </style>
-<aside class="management-sidebar sticky top-0 z-40 border-b border-[var(--park-border,#dde4da)] bg-white lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col lg:border-b-0 lg:border-r">
+<aside class="management-sidebar sticky top-0 z-50 border-b border-park-border bg-white lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col lg:border-b-0 lg:border-r">
     <div class="flex items-center justify-between gap-3 px-4 py-3 lg:px-5 lg:py-6">
-        <a href="{{ route('management.dashboard') }}" class="flex items-center gap-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#356b45]"><img src="{{ asset('assets/brand/logo/logo.svg') }}" alt="The Nice Park Rumpin" class="h-10 w-10 object-contain"><span class="text-sm font-semibold leading-tight">The Nice Park<br>Rumpin</span></a>
-        <button type="button" id="language-toggle" aria-label="Ganti bahasa ke English" aria-pressed="false" class="language-toggle rounded border px-2 py-1 text-sm font-semibold" data-id="ID" data-en="EN">ID</button>
+        <a href="{{ route('management.dashboard') }}" class="flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-park-green"><img src="{{ asset('assets/brand/logo/logo.svg') }}" alt="The Nice Park Rumpin" class="h-10 w-10 object-contain"><span class="text-sm font-semibold leading-tight">The Nice Park<br>Rumpin</span></a>
+        <div class="flex items-center gap-2">
+            <button type="button" id="language-toggle" aria-label="Ganti bahasa ke English" aria-pressed="false" class="language-toggle rounded-lg border border-park-border px-2.5 py-2 text-sm font-semibold text-park-green-dark hover:bg-park-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-park-green" data-id="ID" data-en="EN">ID</button>
+            <details class="relative lg:hidden">
+                <summary class="cursor-pointer list-none rounded-lg border border-park-border px-3 py-2 text-sm font-semibold text-park-green-dark hover:bg-park-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-park-green [&::-webkit-details-marker]:hidden" data-id="Menu" data-en="Menu">Menu</summary>
+                <nav class="absolute right-0 top-full z-50 mt-2 flex max-h-[70vh] w-72 max-w-[calc(100vw-2rem)] flex-col gap-1 overflow-y-auto rounded-xl border border-park-border bg-white p-2 shadow-lg" aria-label="Navigasi pengelola" data-aria-id="Navigasi pengelola" data-aria-en="Management navigation">
+                    @include('management.partials.navigation-items')
+                </nav>
+            </details>
+        </div>
     </div>
-    <nav class="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-y-auto" aria-label="Navigasi pengelola" data-aria-id="Navigasi pengelola" data-aria-en="Management navigation">
-        @foreach ($items as $item)
-            @php
-                $active = request()->routeIs($item['route']);
-            @endphp
-            <a href="{{ route($item['route']) }}" @if ($active) aria-current="page" @endif class="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#356b45] lg:w-full {{ $active ? 'bg-[#eaf2e8] text-[#285539]' : 'text-slate-700 hover:bg-slate-50' }}">
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 shrink-0">{!! $item['icon'] !!}</svg>
-                <span data-id="{{ $item['name'] }}" data-en="{{ $item['en'] }}">{{ $item['name'] }}</span>
-            </a>
-        @endforeach
-        <form method="POST" action="{{ route('logout') }}" class="shrink-0 lg:mt-auto">@csrf<button type="submit" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600 lg:w-full" data-id="Keluar" data-en="Log out"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="m10 17 5-5-5-5M15 12H3m9-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Keluar</span></button></form>
+    <nav class="hidden flex-1 flex-col gap-1 overflow-y-auto px-3 pb-3 lg:flex" aria-label="Navigasi pengelola" data-aria-id="Navigasi pengelola" data-aria-en="Management navigation">
+        @include('management.partials.navigation-items')
     </nav>
-    <div class="hidden border-t p-4 lg:block"><p class="truncate text-xs text-slate-600">{{ $user->name }} · <span class="font-semibold">{{ ucfirst($user->role) }}</span></p></div>
+    <div class="hidden border-t border-park-border p-4 lg:block"><p class="truncate text-xs text-park-muted">{{ $user->name }} · <span class="font-semibold">{{ ucfirst($user->role) }}</span></p></div>
 </aside>

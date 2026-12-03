@@ -22,7 +22,7 @@
         }
     </style>
 </head>
-<body class="min-h-screen antialiased">
+<body class="management-shell min-h-screen antialiased">
     @include('management.partials.sidebar')
 
     <main class="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10 lg:ml-64">

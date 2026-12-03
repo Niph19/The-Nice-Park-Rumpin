@@ -21,7 +21,7 @@
         }
     </style>
 </head>
-<body class="min-h-screen antialiased">
+<body class="management-shell min-h-screen antialiased">
     @include('management.partials.sidebar')
     <header class="border-b border-[var(--park-border)] bg-white">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
@@ -67,7 +67,7 @@
             <div class="flex flex-wrap items-start justify-between gap-4">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--park-green)]" data-id="Detail Pesanan" data-en="Order Details">Detail Pesanan</p>
-                    <h1 class="mt-1 font-mono text-2xl font-semibold text-slate-900">{{ $order->booking_code }}</h1>
+                    <h1 class="mt-1 break-all font-mono text-2xl font-semibold text-slate-900">{{ $order->booking_code }}</h1>
                     <p class="mt-1 text-sm text-slate-600">{{ $order->created_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</p>
                 </div>
                 <span class="rounded-full bg-[#eaf2e8] px-3 py-1.5 text-sm font-semibold text-[var(--park-green)]" data-id="{{ $statusId }}" data-en="{{ $statusEn }}">{{ $statusId }}</span>

@@ -8,7 +8,7 @@
     @endif
     <style>:root { --park-green:#356B45; --park-paper:#F7F5ED; } body { background:var(--park-paper); color:#1d2b21; font-family:'Instrument Sans',ui-sans-serif,system-ui,sans-serif; }</style>
 </head>
-<body class="min-h-screen antialiased">
+<body class="management-shell min-h-screen antialiased">
     @include('management.partials.sidebar')
     <header class="border-b border-[#dfe7db] bg-white">
         <nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-8" aria-label="Navigasi utama" data-aria-id="Navigasi utama" data-aria-en="Main navigation">

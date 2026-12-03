@@ -28,6 +28,9 @@ test('admin and petugas dashboards render summary cards, bilingual toggle, and r
     const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     expect(mobileOverflow).toBe(false);
     await page.screenshot({ path: testInfo.outputPath('admin-dashboard-mobile.png'), fullPage: true });
+    await page.getByText('Menu', { exact: true }).click();
+    await expect(page.getByRole('link', { name: 'Akun petugas' })).toBeVisible();
+    await page.getByText('Menu', { exact: true }).click();
 
     const petugasContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const petugasPage = await petugasContext.newPage();
@@ -55,6 +58,8 @@ test('admin and petugas dashboards render summary cards, bilingual toggle, and r
     const petugasMobileOverflow = await petugasPage.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     expect(petugasMobileOverflow).toBe(false);
     await petugasPage.screenshot({ path: testInfo.outputPath('petugas-dashboard-mobile.png'), fullPage: true });
+    await petugasPage.getByText('Menu', { exact: true }).click();
+    await expect(petugasPage.getByRole('link', { name: 'Validasi tiket' })).toBeVisible();
 
     await petugasContext.close();
 });

@@ -8,15 +8,15 @@
             @vite(['resources/css/app.css', 'resources/js/app.js'])
         @endif
     </head>
-    <body class="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 sm:px-6 sm:py-12">
+    <body class="management-shell min-h-screen antialiased">
     @include('management.partials.sidebar')
-        <main class="mx-auto max-w-5xl rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-8">
+        <main class="mx-auto max-w-6xl rounded-2xl border border-park-border bg-white p-5 shadow-sm sm:p-8">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-semibold">Akun petugas</h1>
-                    <p class="mt-1 text-sm text-slate-600">Buat, ubah, atau nonaktifkan akun petugas.</p>
+                    <h1 class="text-2xl font-semibold sm:text-3xl">Akun petugas</h1>
+                    <p class="mt-1 text-sm text-park-muted">Buat, ubah, atau nonaktifkan akun petugas.</p>
                 </div>
-                <a href="{{ route('management.staff.create') }}" class="rounded-md bg-sky-700 px-4 py-2 font-medium text-white hover:bg-sky-800 focus:outline-none focus:ring-2 focus:ring-sky-600 focus:ring-offset-2">Tambah petugas</a>
+                <a href="{{ route('management.staff.create') }}" class="rounded-lg bg-park-green px-4 py-2.5 font-semibold text-white transition-colors hover:bg-park-green-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-park-green focus-visible:ring-offset-2">Tambah petugas</a>
             </div>
 
             @if (session('status'))
@@ -34,10 +34,10 @@
                                 <td class="px-3 py-4">{{ $member->name }}</td>
                                 <td class="px-3 py-4">{{ $member->email }}</td>
                                 <td class="px-3 py-4">{{ $member->phone }}</td>
-                                <td class="px-3 py-4">{{ $member->is_active ? 'Aktif' : 'Nonaktif' }}</td>
+                                <td class="px-3 py-4"><span class="rounded-full {{ $member->is_active ? 'bg-park-soft text-park-green-dark' : 'bg-slate-100 text-slate-700' }} px-3 py-1 text-xs font-semibold">{{ $member->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
                                 <td class="px-3 py-4">
                                     <div class="flex items-center gap-4">
-                                        <a href="{{ route('management.staff.edit', $member) }}" class="font-medium text-sky-700 underline">Ubah</a>
+                                        <a href="{{ route('management.staff.edit', $member) }}" class="font-medium text-park-green-dark underline underline-offset-4">Ubah</a>
                                         @if ($member->is_active)
                                             <form method="POST" action="{{ route('management.staff.update', $member) }}">
                                                 @csrf
@@ -56,7 +56,7 @@
                 </table>
             </div>
             <div class="mt-5">{{ $staff->links() }}</div>
-            <p class="mt-5"><a href="{{ route('management.dashboard') }}" class="font-medium text-sky-700 underline">Kembali ke area pengelola</a></p>
+            <p class="mt-5"><a href="{{ route('management.dashboard') }}" class="font-medium text-park-green-dark underline underline-offset-4">Kembali ke area pengelola</a></p>
         </main>
     </body>
 </html>

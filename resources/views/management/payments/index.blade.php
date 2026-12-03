@@ -12,7 +12,7 @@
         body { background: var(--park-paper); color: var(--park-ink); font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; }
     </style>
 </head>
-<body class="min-h-screen antialiased">
+<body class="management-shell min-h-screen antialiased">
     @include('management.partials.sidebar')
     <header class="border-b border-[var(--park-border)] bg-white">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">

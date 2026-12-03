@@ -8,14 +8,13 @@
             @vite(['resources/css/app.css', 'resources/js/app.js'])
         @endif
     </head>
-    <body class="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 sm:px-6 sm:py-12">
+    <body class="management-shell min-h-screen antialiased">
     @include('management.partials.sidebar')
-        <main class="mx-auto max-w-6xl rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-8">
-            <header class="flex flex-wrap items-center justify-between gap-4">
-                <h1 class="text-2xl font-semibold" data-id="Kuota kunjungan harian" data-en="Daily visit quotas">Kuota kunjungan harian</h1>
-                <button type="button" id="language-toggle" aria-label="Ganti bahasa ke English" aria-pressed="false" class="rounded-md border border-sky-700 px-3 py-2 text-sm font-medium text-sky-800 underline focus:outline-none focus:ring-2 focus:ring-sky-600" data-id="ID" data-en="EN">ID</button>
+        <main class="mx-auto max-w-6xl rounded-2xl border border-park-border bg-white p-5 shadow-sm sm:p-8">
+            <header>
+                <h1 class="text-2xl font-semibold sm:text-3xl" data-id="Kuota kunjungan harian" data-en="Daily visit quotas">Kuota kunjungan harian</h1>
             </header>
-            <p class="mt-2 text-sm leading-6 text-slate-600" data-id="Tanggal tanpa konfigurasi kuota tidak tersedia untuk pemesanan. Kuota berlaku untuk semua kategori tiket." data-en="Dates without configured quotas are unavailable for booking. The quota is shared across all ticket categories.">Tanggal tanpa konfigurasi kuota tidak tersedia untuk pemesanan. Kuota berlaku untuk semua kategori tiket.</p>
+            <p class="mt-2 text-sm leading-6 text-park-muted" data-id="Tanggal tanpa konfigurasi kuota tidak tersedia untuk pemesanan. Kuota berlaku untuk semua kategori tiket." data-en="Dates without configured quotas are unavailable for booking. The quota is shared across all ticket categories.">Tanggal tanpa konfigurasi kuota tidak tersedia untuk pemesanan. Kuota berlaku untuk semua kategori tiket.</p>
 
             @if (session('status'))
                 <p role="status" class="mt-5 rounded-md bg-green-50 p-3 text-sm text-green-800" data-id="{{ session('status') }}" data-en="{{ session('status') === 'Kuota tanggal berhasil ditambahkan.' ? 'Daily quota added.' : 'Daily quota updated.' }}">{{ session('status') }}</p>
@@ -30,29 +29,29 @@
                 </div>
             @endif
 
-            <section aria-labelledby="new-quota-heading" class="mt-8 rounded-lg border border-slate-200 p-4 sm:p-5">
+            <section aria-labelledby="new-quota-heading" class="mt-8 rounded-2xl border border-park-border p-4 sm:p-5">
                 <h2 id="new-quota-heading" class="text-lg font-semibold" data-id="Atur tanggal baru" data-en="Configure a date">Atur tanggal baru</h2>
                 <form method="POST" action="{{ route('management.quotas.store') }}" class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     @csrf
                     <div>
                         <label for="visit_date" class="block text-sm font-medium" data-id="Tanggal kunjungan" data-en="Visit date">Tanggal kunjungan</label>
-                        <input id="visit_date" name="visit_date" type="date" value="{{ old('visit_date') }}" required @error('visit_date') aria-invalid="true" @enderror class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/20">
+                        <input id="visit_date" name="visit_date" type="date" value="{{ old('visit_date') }}" required @error('visit_date') aria-invalid="true" @enderror class="mt-1 w-full rounded-lg border border-park-border px-3 py-2 focus:border-park-green focus:outline-none focus:ring-2 focus:ring-park-green/20">
                     </div>
                     <div>
                         <label for="quota" class="block text-sm font-medium" data-id="Kapasitas peserta" data-en="Visitor capacity">Kapasitas peserta</label>
-                        <input id="quota" name="quota" type="number" min="0" step="1" value="{{ old('quota') }}" required @error('quota') aria-invalid="true" @enderror class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/20">
+                        <input id="quota" name="quota" type="number" min="0" step="1" value="{{ old('quota') }}" required @error('quota') aria-invalid="true" @enderror class="mt-1 w-full rounded-lg border border-park-border px-3 py-2 focus:border-park-green focus:outline-none focus:ring-2 focus:ring-park-green/20">
                     </div>
                     <div>
                         <label for="close_reason" class="block text-sm font-medium" data-id="Alasan penutupan (opsional)" data-en="Closure reason (optional)">Alasan penutupan (opsional)</label>
-                        <input id="close_reason" name="close_reason" maxlength="255" value="{{ old('close_reason') }}" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/20">
+                        <input id="close_reason" name="close_reason" maxlength="255" value="{{ old('close_reason') }}" class="mt-1 w-full rounded-lg border border-park-border px-3 py-2 focus:border-park-green focus:outline-none focus:ring-2 focus:ring-park-green/20">
                     </div>
                     <div class="flex items-end gap-3 pb-2">
                         <input type="hidden" name="is_closed" value="0">
-                        <input id="new_is_closed" name="is_closed" type="checkbox" value="1" @checked(old('is_closed')) class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
+                        <input id="new_is_closed" name="is_closed" type="checkbox" value="1" @checked(old('is_closed')) class="h-4 w-4 rounded border-park-border text-park-green focus:ring-park-green">
                         <label for="new_is_closed" class="text-sm font-medium" data-id="Tutup tanggal ini" data-en="Close this date">Tutup tanggal ini</label>
                     </div>
                     <div class="sm:col-span-2 lg:col-span-4">
-                        <button type="submit" class="rounded-md bg-sky-700 px-4 py-2 font-medium text-white hover:bg-sky-800 focus:outline-none focus:ring-2 focus:ring-sky-600 focus:ring-offset-2" data-id="Simpan tanggal" data-en="Save date">Simpan tanggal</button>
+                        <button type="submit" class="rounded-lg bg-park-green px-4 py-2.5 font-semibold text-white transition-colors hover:bg-park-green-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-park-green focus-visible:ring-offset-2" data-id="Simpan tanggal" data-en="Save date">Simpan tanggal</button>
                     </div>
                 </form>
             </section>
@@ -77,18 +76,18 @@
                                             <input type="hidden" name="visit_date" value="{{ $quota->visit_date->format('Y-m-d') }}">
                                             <div>
                                                 <label for="quota-{{ $quota->id }}" class="block text-xs font-medium text-slate-600" data-id="Kapasitas" data-en="Capacity">Kapasitas</label>
-                                                <input id="quota-{{ $quota->id }}" name="quota" type="number" min="{{ $quota->booked }}" step="1" value="{{ $quota->quota }}" required class="mt-1 w-28 rounded-md border border-slate-300 px-2 py-1.5 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/20">
+                                                <input id="quota-{{ $quota->id }}" name="quota" type="number" min="{{ $quota->booked }}" step="1" value="{{ $quota->quota }}" required class="mt-1 w-28 rounded-lg border border-park-border px-2 py-1.5 focus:border-park-green focus:outline-none focus:ring-2 focus:ring-park-green/20">
                                             </div>
                                             <div>
                                                 <label for="reason-{{ $quota->id }}" class="block text-xs font-medium text-slate-600" data-id="Alasan penutupan" data-en="Closure reason">Alasan penutupan</label>
-                                                <input id="reason-{{ $quota->id }}" name="close_reason" maxlength="255" value="{{ $quota->close_reason }}" class="mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/20">
+                                                <input id="reason-{{ $quota->id }}" name="close_reason" maxlength="255" value="{{ $quota->close_reason }}" class="mt-1 w-full rounded-lg border border-park-border px-2 py-1.5 focus:border-park-green focus:outline-none focus:ring-2 focus:ring-park-green/20">
                                             </div>
                                             <div class="flex items-center gap-2">
                                                 <input type="hidden" name="is_closed" value="0">
-                                                <input id="closed-{{ $quota->id }}" name="is_closed" type="checkbox" value="1" @checked($quota->is_closed) class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
+                                                <input id="closed-{{ $quota->id }}" name="is_closed" type="checkbox" value="1" @checked($quota->is_closed) class="h-4 w-4 rounded border-park-border text-park-green focus:ring-park-green">
                                                 <label for="closed-{{ $quota->id }}" class="text-xs font-medium" data-id="Tutup tanggal" data-en="Close date">Tutup tanggal</label>
                                             </div>
-                                            <button type="submit" class="w-fit rounded-md border border-sky-700 px-3 py-1.5 font-medium text-sky-800 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-600" data-id="Simpan perubahan" data-en="Save changes">Simpan perubahan</button>
+                                            <button type="submit" class="w-fit rounded-lg border border-park-green px-3 py-1.5 font-medium text-park-green-dark hover:bg-park-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-park-green" data-id="Simpan perubahan" data-en="Save changes">Simpan perubahan</button>
                                         </form>
                                     </td>
                                 </tr>
@@ -101,7 +100,7 @@
                 <div class="mt-5">{{ $quotas->links() }}</div>
             </section>
 
-            <p class="mt-6"><a href="{{ route('management.dashboard') }}" class="font-medium text-sky-700 underline" data-id="Kembali ke area pengelola" data-en="Back to management">Kembali ke area pengelola</a></p>
+            <p class="mt-6"><a href="{{ route('management.dashboard') }}" class="font-medium text-park-green-dark underline underline-offset-4" data-id="Kembali ke area pengelola" data-en="Back to management">Kembali ke area pengelola</a></p>
         </main>
         <script>
             document.getElementById('language-toggle').addEventListener('click', (event) => {

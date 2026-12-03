@@ -21,7 +21,7 @@
         }
     </style>
 </head>
-<body class="min-h-screen antialiased">
+<body class="management-shell min-h-screen antialiased">
     @include('management.partials.sidebar')
     <header class="border-b border-[var(--park-border)] bg-white">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
@@ -98,7 +98,7 @@
                 <div class="flex items-end gap-2">
                     <button type="submit" class="w-full rounded-lg bg-[var(--park-green)] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2a5637] focus:outline-none focus:ring-2 focus:ring-[var(--park-green)] focus:ring-offset-2" data-id="Terapkan" data-en="Apply">Terapkan</button>
                     @if (($filters['visit_date'] ?? null) || ($filters['category'] ?? null) || ($filters['status'] ?? null) || ($filters['search'] ?? null))
-                        <a href="{{ route('management.orders.index') }}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" data-id="Reset" data-en="Reset">Reset</a>
+                        <a href="{{ route('management.orders.index') }}" class="rounded-lg border border-park-border px-3 py-2 text-sm font-medium text-park-ink hover:bg-park-paper" data-id="Reset" data-en="Reset">Reset</a>
                     @endif
                 </div>
             </form>

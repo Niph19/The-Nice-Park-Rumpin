@@ -8,7 +8,7 @@
     @endif
     <style>:root { --park-green:#356B45; --park-paper:#F7F5ED; } body { background:var(--park-paper); color:#1d2b21; font-family:'Instrument Sans',ui-sans-serif,system-ui,sans-serif; }</style>
 </head>
-<body class="min-h-screen antialiased">
+<body class="account-shell min-h-screen antialiased">
     @include('partials.customer-navigation')
     <header class="border-b border-[#dfe7db] bg-white"><nav class="mx-auto flex max-w-5xl items-center justify-between px-5 py-4 sm:px-8" aria-label="Navigasi utama">
         <a href="{{ route('home') }}" class="flex items-center gap-3"><img src="{{ asset('assets/brand/logo/logo.svg') }}" alt="Logo The Nice Park Rumpin" class="h-11 w-11 rounded-full object-contain"><span class="text-sm font-semibold">The Nice Park<br>Rumpin</span></a>
